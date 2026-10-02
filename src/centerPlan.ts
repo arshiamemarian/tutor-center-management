@@ -19,9 +19,24 @@ export type Subject = "math" | "reading" | "science"
  * 
  */
 
-export type student ={
+export type Student ={
 	name: string;
 	subject: Subject
 	grade: number
 	status: Status
 }
+
+/**
+ * A CentrePlan that is developed for a edecutional centre day
+ * Invariants: 
+ * TutorNo has to be whole number equalt to or bigger than 0
+ * length StudentList <= (TutorNo *3)
+ */
+export type CentrePlan = {
+	TutorNo: number
+	StudentList : Student[]
+}
+
+
+
+export function MakeStudent ()
