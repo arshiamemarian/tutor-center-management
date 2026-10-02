@@ -183,5 +183,36 @@ export function findStudent(name: string, centrePlan: CentrePlan): Result<Studen
 /**
  * changes status of a specific student in the cntreplan or an error if the current and new status is simmilar
  *
- * @param
+ * @param name a student name that their status needs to be modified
+ * @param newstat the new state of status that students status needs to be change too
+ * @param centerPlan the centreplan in which the mentioned students status should change
+ * @returns the new centreplan with the status of just the mentioned student chnaged to new status or an
+ * error specifying why the function could not complete the action
  */
+export function changeStatus(name: string, newstat: Status, centrePlan: CentrePlan): Result<CentrePlan, string> {
+	const find: Student | undefined = centrePlan.studentList.find((s: Student) => s.name === name);
+	if (find === undefined) {
+		return {
+			ok: false,
+			error: "the mentioned student is not in the given centerplan student list",
+		};
+	}
+	if (find.status === newstat) {
+		return {
+			ok: false,
+			error: "the current and new status of mentioned student are same",
+		};
+	} else {
+		const ans: Student[] = centrePlan.studentList.map((s: Student) => {
+			if (s.name === name) {
+				return { name: s.name, subject: s.subject, grade: s.grade, status: newstat };
+			} else {
+				return s;
+			}
+		});
+		return {
+			ok: true,
+			value: { tutorNo: centrePlan.tutorNo, studentList: ans },
+		};
+	}
+}
