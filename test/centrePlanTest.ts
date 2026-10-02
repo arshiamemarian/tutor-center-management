@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CentrePlan, makeCentrePlan, makeStudent, Student, viewBySubject } from "../src/centerPlan";
+import { CentrePlan, enrollStudent, makeCentrePlan, makeStudent, Student, viewBySubject } from "../src/centerPlan";
 import vitestConfig from "../vitest.config";
 
 const CX: Student = { name: "CX", grade: 11, subject: "reading", status: "paused" };
@@ -11,9 +11,10 @@ const Charlie: Student = { name: "Charlie", grade: 3, subject: "science", status
 const StList5: Student[] = [CX, Ali, Kai, Jay, Charlie];
 
 const CP1: CentrePlan = { tutorNo: 3, studentList: [] };
-const CP2: CentrePlan = { tutorNo: 3, studentList: [CX,Kai,Jay] };
-const CP3: CentrePlan = { tutorNo: 2, studentList: [CX,Ali,Jay,Kai,Charlie] };
-
+const CP2: CentrePlan = { tutorNo: 3, studentList: [CX, Kai, Jay] };
+const CP3: CentrePlan = { tutorNo: 2, studentList: [CX, Ali, Jay, Kai, Charlie] };
+const CP4: CentrePlan = { tutorNo: 1, studentList: [CX, Jay, Kai] };
+const CP5: CentrePlan = { tutorNo: 0, studentList: [] };
 
 describe("makeStudent", () => {
 	test("should creat a Student since all invariants are met", () =>
@@ -87,24 +88,51 @@ describe("makeCentrePlan", () => {
 		}));
 });
 describe("viewBySubject", () => {
-	test("finds the students that share the same subject", () =>
+	test("gives an error beacuse studentlist is empty", () =>
 		expect(viewBySubject(CP1, "math")).toEqual({
 			ok: false,
 			error: "The studentList is empty and therfore cannot be filtred for students with same subject",
 		}));
-        test("return an empty list since there arent any students who share a subject", () =>
+	test("return an empty list since there arent any students who share a subject", () =>
 		expect(viewBySubject(CP2, "math")).toEqual({
 			ok: true,
 			value: [],
 		}));
-        test("return an a list of students who share a subject", () =>
+	test("return an a list of students who share a subject", () =>
 		expect(viewBySubject(CP3, "math")).toEqual({
 			ok: true,
 			value: [Ali],
 		}));
-        test("return an a list of students who share a subject2", () =>
+	test("return an a list of students who share a subject2", () =>
 		expect(viewBySubject(CP3, "reading")).toEqual({
 			ok: true,
-			value: [CX,Kai],
+			value: [CX, Kai],
+		}));
+});
+describe("enrollStudent", () => {
+	test("gives an error because student is already enrolled", () =>
+		expect(enrollStudent(Ali, CP3)).toEqual({
+			ok: false,
+			error: "this student is already enrolled in this centreplan",
+		}));
+	test("gives an error because number of students exceeds tutor handling treshold", () =>
+		expect(enrollStudent(Ali, CP4)).toEqual({
+			ok: false,
+			error: "enrolling a new student exceeds the tutor handling treshold, each tutor can handle 3 students at max",
+		}));
+	test("gives an error because number of students exceeds tutor handling 2", () =>
+		expect(enrollStudent(Jay, CP5)).toEqual({
+			ok: false,
+			error: "enrolling a new student exceeds the tutor handling treshold, each tutor can handle 3 students at max",
+		}));
+	test("adds a student to an empty section", () =>
+		expect(enrollStudent(Jay, CP1)).toEqual({
+			ok: true,
+			value: { tutorNo: 3, studentList: [Jay] },
+		}));
+	test("adds a student to and checks other ones remain the same", () =>
+		expect(enrollStudent(Ali, CP2)).toEqual({
+			ok: true,
+			value: { tutorNo: 3, studentList: [CX, Kai, Jay, Ali] },
 		}));
 });

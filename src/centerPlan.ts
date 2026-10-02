@@ -54,7 +54,7 @@ export type CentrePlan = {
  * @param grade the students grade has to be whole number from 0-12 inclusive
  * @param subject the subject student will be tutored in has to satisfy Subject type invariant
  * @param status the status of the student, has to satisfy status type invariants
- * @returns Student a student under type student with name, grade, subject and status
+ * @returns a student under type student with name, grade, subject and status or an error stating why it could not be completed
  */
 
 export function makeStudent(name: string, grade: number, subject: Subject, status: Status): Result<Student, string> {
@@ -80,7 +80,7 @@ export function makeStudent(name: string, grade: number, subject: Subject, statu
  *
  * @param tutorNo the number of tutors in that Center plan
  * @param studentList the list of students that are trivially enrolled as the centrePlan is created
- * @returns centrePlan a centrePlan satisfying the type invariants
+ * @returns a centrePlan satisfying the type invariants or an error stating why it was not doable
  *
  */
 export function makeCentrePlan(tutorNo: number, studentList: Student[]): Result<CentrePlan, string> {
@@ -104,7 +104,7 @@ export function makeCentrePlan(tutorNo: number, studentList: Student[]): Result<
  *
  * @param CentrePlan a centre plan to check its studentlist
  * @param subject the subject that students share togather
- * @returns StudentList the list of studentys in a centreplan that share the same subject
+ * @returns StudentList the list of students in a centreplan that share the same subject or an error stating why it was not done
  */
 export function viewBySubject(centerPlan: CentrePlan, subject: Subject): Result<Student[], string> {
 	if (centerPlan.studentList.length === 0) {
@@ -122,9 +122,39 @@ export function viewBySubject(centerPlan: CentrePlan, subject: Subject): Result<
 	}
 }
 /**
- * enrolls a new student into a Centreplan 
- * 
- * invariants: 
+ * enrolls a new student into a Centreplan
+ *
+ * invariants:
  * can't enroll a student if it exceed tutor handle treshhold
- * 
+ * can't enroll a student that is already in the centreplan
+ *
+ * @param student a student that needs to be enrolled
+ * @param centrePlan the centreplan that the student will be enrolled
+ * @returns the updated centreplan with new student or an error stating why operation was not succseful
  */
+export function enrollStudent(student: Student, centerPlan: CentrePlan): Result<CentrePlan, string> {
+	const exist: Student | undefined = centerPlan.studentList.find((s: Student) => s.name === student.name);
+	const thTreshold: number = centerPlan.tutorNo * 3;
+	if (exist !== undefined) {
+		return {
+			ok: false,
+			error: "this student is already enrolled in this centreplan",
+		};
+	}
+	if (centerPlan.studentList.length + 1 > thTreshold) {
+		return {
+			ok: false,
+			error: "enrolling a new student exceeds the tutor handling treshold, each tutor can handle 3 students at max",
+		};
+	} else {
+		const copy: Student[] = centerPlan.studentList.slice();
+		copy.push(student);
+		return {
+			ok: true,
+			value: {
+				tutorNo: centerPlan.tutorNo,
+				studentList: copy,
+			},
+		};
+	}
+}
