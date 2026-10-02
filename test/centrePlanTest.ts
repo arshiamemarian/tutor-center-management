@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
 	CentrePlan,
+	changeStatus,
 	enrollStudent,
 	findStudent,
 	makeCentrePlan,
@@ -11,7 +12,9 @@ import {
 import vitestConfig from "../vitest.config";
 
 const CX: Student = { name: "CX", grade: 11, subject: "reading", status: "paused" };
+const CXu: Student = { name: "CX", grade: 11, subject: "reading", status: "active" };
 const Ali: Student = { name: "Ali", grade: 1, subject: "math", status: "active" };
+const Aliu: Student = { name: "Ali", grade: 1, subject: "math", status: "stopped" };
 const Kai: Student = { name: "Kai", grade: 11, subject: "reading", status: "active" };
 const Jay: Student = { name: "Jay", grade: 4, subject: "science", status: "stopped" };
 const Charlie: Student = { name: "Charlie", grade: 3, subject: "science", status: "active" };
@@ -165,5 +168,33 @@ describe("findStudent", () => {
 		expect(findStudent("CX", CP2)).toEqual({
 			ok: true,
 			value: CX,
+		}));
+});
+
+describe("changeStatus", () => {
+	test("gives an error because cannot find it", () =>
+		expect(changeStatus("K", "active", CP3)).toEqual({
+			ok: false,
+			error: "the mentioned student is not in the given centerplan student list",
+		}));
+	test("gives an error because cannot find it, empty centreplan studentlist", () =>
+		expect(changeStatus("K", "active", CP1)).toEqual({
+			ok: false,
+			error: "the mentioned student is not in the given centerplan student list",
+		}));
+	test("gives an error status is simmilar", () =>
+		expect(changeStatus("Ali", "active", CP3)).toEqual({
+			ok: false,
+			error: "the current and new status of mentioned student are same",
+		}));
+	test("changes the status of stuedntt CX in Cp2", () =>
+		expect(changeStatus("CX", "active", CP2)).toEqual({
+			ok: true,
+			value: { tutorNo: 3, studentList: [CXu, Kai, Jay] },
+		}));
+	test("changes status  of student Ali in Cp3", () =>
+		expect(changeStatus("Ali", "stopped", CP3)).toEqual({
+			ok: true,
+			value: { tutorNo: 2, studentList: [CX, Aliu, Jay, Kai, Charlie] },
 		}));
 });
