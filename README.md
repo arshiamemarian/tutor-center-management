@@ -5,7 +5,7 @@ The application I will introduce is intended for tutoring centers, schools and o
 Such an application will be useful firstly because it reduces human focus. In tutoring centers run without digital platforms, normally the receptionist memorizes the majority of the information and uses physical paper records to organize students; however, this puts too much emphasis on one person or group, and in case of their absence, the center will have a hard time managing students with just access to physical records, considering how hard it will be to locate a specific record or the possibility of it being lost or destroyed. By contrast in a digital space anyone with little to no training can search a student, read the required information and arrange required material. It also reduces the chances of files being lost, destroyed or mishandled.
 
 ## User Interview
-I interviewed with a Kumon tutoring center manager and introduced her to my overall idea and gave them a quick rundown of my intended program and how it would be used in such an environment. Overall she had a positive view and believed with couple of modification a friendly user interference it can be  a successful program. I learned that classifying students into just two cases of withdrawal and enrolled is not enough. She told me a good number of their students pause occasionally, due to different reasons such as vacation, schoolwork, easy coursework, etc. Therefore, I am now considering defining a type of class (status) which consists of paused, enrolled, and stopped. In the case of stopped, they have stopped all cooperation, and the other two cases were previously explained. They wanted one operation for changing status of a student and one that is solely defined to add new students to the list or remove them as they desire. She also mentioned that one thing she needs to consider is the number of tutors she has that day and each tutor can take up to 3 students at a time. Terfore I will be adding a tutor number on MAkelistStudent.
+I interviewed with a Kumon tutoring center manager and introduced her to my overall idea and gave them a quick rundown of my intended program and how it would be used in such an environment. Overall she had a positive view and believed with couple of modification a friendly user interference it can be  a successful program. I learned that classifying students into just two cases of withdrawal and enrolled is not enough. She told me a good number of their students pause occasionally, due to different reasons such as vacation, schoolwork, easy coursework, etc. Therefore, I am now considering defining a type of class (status) which consists of paused, active, and stopped. In the case of stopped, they have stopped all cooperation, and the other two cases were previously explained. They wanted one operation for changing status of a student and one that is solely defined to add new students to the list or remove them as they desire. She also mentioned that one thing she needs to consider is the number of tutors she has that day and each tutor can take up to 3 students at a time. Terfore I will be adding a tutor number on MAkelistStudent.
 
 
 This file is where you will capture details about your 210 project. 
@@ -28,11 +28,13 @@ For Phase 1 you will mainly edit this file and add new model files to your `src/
 
 #### Success Criteria
 
-* If I have 
+* If I have CenterPlan the view function returns the list of students enrolled with all their information along with the number of tutors in that plan
+* If the CenterPlan has not students enrolled then it should return an empty list for students and number of tutors for tutorno
+
 
 #### Error Criteria
 
-* 
+* If the input CenterPlan does not exist and cannot be located, the program should produce an error stating such a CenterPlan does not exist or is not defined
 
 ### Story 2: EnrollStudent
 
@@ -69,12 +71,12 @@ For Phase 1 you will mainly edit this file and add new model files to your `src/
 
 #### Statement
 
-> As a tutoring center manager, I want to change student status at any given time between (enrolled,paused or stopped) so I can stop, resume or start planning their scedule and preparing material
+> As a tutoring center manager, I want to change student status at any given time between (active,paused or stopped) so I can stop, resume or start planning their scedule and preparing material
 #### Success Criteria
 
-* If I change a student status to a new status (eg from enrolled to stopped), the status of the student should be modified to reflect that state
-* When searchign for a student the function should not modify or change any of the students' information or the CenterPlan info
+* If I change a student status to a new status (eg from active to stopped), the status of the student should be modified to reflect that state ("stopped")
+* If I change a student status to what it already was, the status of student should remain the same
 
 #### Error Criteria
 
-* If a student is not present in a CenterPlan, the programm should produce an error stating that such student was not found in the student list.
+* If a student's new status is not one of defined terms "stopped" "active" or "paused" the programm shoudl produce an error stating it
