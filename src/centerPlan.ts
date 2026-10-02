@@ -98,3 +98,33 @@ export function makeCentrePlan(tutorNo: number, studentList: Student[]): Result<
 		return { ok: true, value: { tutorNo: tutorNo, studentList: studentList } };
 	}
 }
+
+/**
+ * allows the user to see the lsit of students of a CenterPlan that share the same subject
+ *
+ * @param CentrePlan a centre plan to check its studentlist
+ * @param subject the subject that students share togather
+ * @returns StudentList the list of studentys in a centreplan that share the same subject
+ */
+export function viewBySubject(centerPlan: CentrePlan, subject: Subject): Result<Student[], string> {
+	if (centerPlan.studentList.length === 0) {
+		return {
+			ok: false,
+			error: "The studentList is empty and therfore cannot be filtred for students with same subject",
+		};
+	} else {
+		return {
+			ok: true,
+			value: centerPlan.studentList.filter((s: Student) => {
+				return s.subject === subject;
+			}),
+		};
+	}
+}
+/**
+ * enrolls a new student into a Centreplan 
+ * 
+ * invariants: 
+ * can't enroll a student if it exceed tutor handle treshhold
+ * 
+ */

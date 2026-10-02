@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { makeCentrePlan, makeStudent, Student } from "../src/centerPlan";
+import { CentrePlan, makeCentrePlan, makeStudent, Student, viewBySubject } from "../src/centerPlan";
 import vitestConfig from "../vitest.config";
 
 const CX: Student = { name: "CX", grade: 11, subject: "reading", status: "paused" };
@@ -9,6 +9,11 @@ const Jay: Student = { name: "Jay", grade: 4, subject: "science", status: "stopp
 const Charlie: Student = { name: "Charlie", grade: 3, subject: "science", status: "active" };
 
 const StList5: Student[] = [CX, Ali, Kai, Jay, Charlie];
+
+const CP1: CentrePlan = { tutorNo: 3, studentList: [] };
+const CP2: CentrePlan = { tutorNo: 3, studentList: [CX,Kai,Jay] };
+const CP3: CentrePlan = { tutorNo: 2, studentList: [CX,Ali,Jay,Kai,Charlie] };
+
 
 describe("makeStudent", () => {
 	test("should creat a Student since all invariants are met", () =>
@@ -79,5 +84,27 @@ describe("makeCentrePlan", () => {
 		expect(makeCentrePlan(3.2, [Jay, Kai, Ali, CX])).toEqual({
 			ok: false,
 			error: "The number of tutors has to be whole number equal to or bigger than 0",
+		}));
+});
+describe("viewBySubject", () => {
+	test("finds the students that share the same subject", () =>
+		expect(viewBySubject(CP1, "math")).toEqual({
+			ok: false,
+			error: "The studentList is empty and therfore cannot be filtred for students with same subject",
+		}));
+        test("return an empty list since there arent any students who share a subject", () =>
+		expect(viewBySubject(CP2, "math")).toEqual({
+			ok: true,
+			value: [],
+		}));
+        test("return an a list of students who share a subject", () =>
+		expect(viewBySubject(CP3, "math")).toEqual({
+			ok: true,
+			value: [Ali],
+		}));
+        test("return an a list of students who share a subject2", () =>
+		expect(viewBySubject(CP3, "reading")).toEqual({
+			ok: true,
+			value: [CX,Kai],
 		}));
 });

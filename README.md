@@ -20,21 +20,21 @@ The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 
-### Story 1: View a CenterPlan
+### Story 1: View students in a specific subjet
 
 #### Statement
 
-> As a tutoring center manager, I want to list every student and their information(name, subject, grade, age, status), and number of avaiable tutors for that timespan, so that I can oversee center operations and prepare material for the students.
+> As a tutoring center manager, I want to view every student that share the same subject, so that I can group students in the same subject with a tutor that excels in that subject.
 
 #### Success Criteria
 
-* If I have CenterPlan the view function returns the list of students enrolled with all their information along with the number of tutors in that plan
-* If the CenterPlan has not students enrolled then it should return an empty list for students and number of tutors for tutorno
+* If I have CenterPlan the view function returns the list of students in the same subject all their information 
+* If the CenterPlan has not students in that subject it should return an empty list of students
 
 
 #### Error Criteria
 
-* If the input CenterPlan does not exist and cannot be located, the program should produce an error stating such a CenterPlan does not exist or is not defined
+* If the input CenterPlan has an empty student list the function should produce an error saying there is nothing to filter for students with simmilar subject
 
 ### Story 2: EnrollStudent
 
