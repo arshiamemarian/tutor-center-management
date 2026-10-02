@@ -83,14 +83,18 @@ export function makeStudent(name: string, grade: number, subject: Subject, statu
  * @returns centrePlan a centrePlan satisfying the type invariants
  *
  */
-export function makeCentrePlan(tutorNo: number, studentList: Student[]): Result<CentrePlan, string>{
-	const thTreshold : number = (tutorNo * 3)
-	if (tutorNo < 0 || tutorNo % 1 !== 0){
-		return {ok:false, error: "The number of tutors has to be whole number equal to or bigger than 0"};
-	} 
-	if (studentList.length > thTreshold){
-		return {ok:false, error: "The number of studednts exceeds the tutors handilng tresh hold(each tutor can handle at amx three students)"};
+export function makeCentrePlan(tutorNo: number, studentList: Student[]): Result<CentrePlan, string> {
+	const thTreshold: number = tutorNo * 3;
+	if (tutorNo < 0 || tutorNo % 1 !== 0) {
+		return { ok: false, error: "The number of tutors has to be whole number equal to or bigger than 0" };
+	}
+	if (studentList.length > thTreshold) {
+		return {
+			ok: false,
+			error:
+				"The number of studednts exceeds the tutors handilng tresh hold(each tutor can handle at amx three students)",
+		};
 	} else {
-		return {ok: true, value : {tutorNo: tutorNo, studentList: studentList }};
+		return { ok: true, value: { tutorNo: tutorNo, studentList: studentList } };
 	}
 }

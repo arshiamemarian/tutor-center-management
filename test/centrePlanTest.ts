@@ -2,8 +2,13 @@ import { describe, expect, test } from "vitest";
 import { makeCentrePlan, makeStudent, Student } from "../src/centerPlan";
 import vitestConfig from "../vitest.config";
 
+const CX: Student = { name: "CX", grade: 11, subject: "reading", status: "paused" };
+const Ali: Student = { name: "Ali", grade: 1, subject: "math", status: "active" };
+const Kai: Student = { name: "Kai", grade: 11, subject: "reading", status: "active" };
+const Jay: Student = { name: "Jay", grade: 4, subject: "science", status: "stopped" };
+const Charlie: Student = { name: "Charlie", grade: 3, subject: "science", status: "active" };
 
-
+const StList5: Student[] = [CX, Ali, Kai, Jay, Charlie];
 
 describe("makeStudent", () => {
 	test("should creat a Student since all invariants are met", () =>
@@ -11,7 +16,7 @@ describe("makeStudent", () => {
 			ok: true,
 			value: { name: "Ali", grade: 2, subject: "math", status: "active" },
 		}));
-    test("should creat a Student since all invariants are met(edge case for name", () =>
+	test("should creat a Student since all invariants are met(edge case for name", () =>
 		expect(makeStudent("O", 2, "math", "active")).toEqual({
 			ok: true,
 			value: { name: "O", grade: 2, subject: "math", status: "active" },
@@ -44,17 +49,35 @@ describe("makeCentrePlan", () => {
 			ok: true,
 			value: { tutorNo: 0, studentList: [] },
 		}));
-        test("makes a CentrePlan with empty StudentList and 5 tutors", () =>
+	test("makes a CentrePlan with empty StudentList and 5 tutors", () =>
 		expect(makeCentrePlan(5, [])).toEqual({
 			ok: true,
 			value: { tutorNo: 5, studentList: [] },
 		}));
-        test("makes a CentrePlan with empty StudentList and 5 tutors", () =>
-		expect(makeCentrePlan(5, [])).toEqual({
+	test("makes a CentrePlan with a 5 student StudentList and 5 tutors", () =>
+		expect(makeCentrePlan(5, StList5)).toEqual({
 			ok: true,
-			value: { tutorNo: 5, studentList: [] },
+			value: { tutorNo: 5, studentList: StList5 },
 		}));
-
+	test("makes a CentrePlan with a 3 student StudentList and a tutor(edge case)", () =>
+		expect(makeCentrePlan(1, [Jay, Kai, Ali])).toEqual({
+			ok: true,
+			value: { tutorNo: 1, studentList: [Jay, Kai, Ali] },
+		}));
+	test("gives an error because number of student is higher than tutor handle managemnt", () =>
+		expect(makeCentrePlan(1, [Jay, Kai, Ali, CX])).toEqual({
+			ok: false,
+			error:
+				"The number of studednts exceeds the tutors handilng tresh hold(each tutor can handle at amx three students)",
+		}));
+	test("gives an error because tutor number is negative", () =>
+		expect(makeCentrePlan(-1, [Jay, Kai, Ali, CX])).toEqual({
+			ok: false,
+			error: "The number of tutors has to be whole number equal to or bigger than 0",
+		}));
+	test("gives an error because tutor number is not a whole number", () =>
+		expect(makeCentrePlan(3.2, [Jay, Kai, Ali, CX])).toEqual({
+			ok: false,
+			error: "The number of tutors has to be whole number equal to or bigger than 0",
+		}));
 });
-
-
