@@ -1,3 +1,4 @@
+import { string } from "zod";
 import { Result } from "./result";
 
 /**
@@ -158,3 +159,29 @@ export function enrollStudent(student: Student, centerPlan: CentrePlan): Result<
 		};
 	}
 }
+/**
+ * searches for a student in the centreplan, produces an error if not found
+ *
+ * @param name a student name that needs to be searched across the centreplan student list
+ * @param Centreplan the centrplan that will be searched through
+ * @returns the student if they were in the centreplan or an error stating that they were not in the centreplan
+ */
+export function findStudent(name: string, centrePlan: CentrePlan): Result<Student, string> {
+	const ans: Student | undefined = centrePlan.studentList.find((s: Student) => s.name === name);
+	if (ans === undefined) {
+		return {
+			ok: false,
+			error: "such a student is not enrolled in the input centreplan",
+		};
+	} else {
+		return {
+			ok: true,
+			value: ans,
+		};
+	}
+}
+/**
+ * changes status of a specific student in the cntreplan or an error if the current and new status is simmilar
+ *
+ * @param
+ */

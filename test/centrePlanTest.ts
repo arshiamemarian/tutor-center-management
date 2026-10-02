@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { CentrePlan, enrollStudent, makeCentrePlan, makeStudent, Student, viewBySubject } from "../src/centerPlan";
+import {
+	CentrePlan,
+	enrollStudent,
+	findStudent,
+	makeCentrePlan,
+	makeStudent,
+	Student,
+	viewBySubject,
+} from "../src/centerPlan";
 import vitestConfig from "../vitest.config";
 
 const CX: Student = { name: "CX", grade: 11, subject: "reading", status: "paused" };
@@ -134,5 +142,28 @@ describe("enrollStudent", () => {
 		expect(enrollStudent(Ali, CP2)).toEqual({
 			ok: true,
 			value: { tutorNo: 3, studentList: [CX, Kai, Jay, Ali] },
+		}));
+});
+
+describe("findStudent", () => {
+	test("gives an error because cannot find it", () =>
+		expect(findStudent("K", CP3)).toEqual({
+			ok: false,
+			error: "such a student is not enrolled in the input centreplan",
+		}));
+	test("gives an error because cannot find it(empty list)", () =>
+		expect(findStudent("Ali", CP1)).toEqual({
+			ok: false,
+			error: "such a student is not enrolled in the input centreplan",
+		}));
+	test("finds the student", () =>
+		expect(findStudent("Ali", CP3)).toEqual({
+			ok: true,
+			value: Ali,
+		}));
+	test("finds the student2", () =>
+		expect(findStudent("CX", CP2)).toEqual({
+			ok: true,
+			value: CX,
 		}));
 });
