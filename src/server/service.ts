@@ -1,4 +1,3 @@
-import { array } from "zod";
 import { CentrePlan, Student,type Subject, type Status } from "../centerPlan";
 import{err,ok ,type Result}from "../result";
 import { readJsonFile, writeJsonFile } from "./persistence";
@@ -57,6 +56,18 @@ export async function loadCentrePlan(path:string): Promise<Result<CentrePlan,str
 	}
 }
 
+export async function saveCentrePlan(service:AppService):  Promise<Result<void, string>> {
+	const data = {tutorNo: service.centrePlan.TutorNo,
+		studentList : service.centrePlan.StudentList.map((s:Student)=>({
+			name: s.Name,
+			grade: s.Grade,
+			subject: s.Subject,
+			status: s.Status
+		}))
+	}
+	return await writeJsonFile(service.savePath, data)
+}
+
 /**
  * Builds the service the server runs with. `start.ts` calls it
  * when the server is started. In Phase 2, load saved state from
@@ -64,7 +75,13 @@ export async function loadCentrePlan(path:string): Promise<Result<CentrePlan,str
  *
  * @returns the service handlers will be given
  */
-export async function startService(): Promise<AppService> {
-	await Promise.resolve(); // in Phase 2, load saved state here
-	return { name: "210-project" };
+export async function startService(savePath: string): Promise<AppService> {
+	const loaded = await loadCentrePlan(savePath); // in Phase 2, load saved state here
+	if (!loaded.ok){
+		throw new Error(loaded.error)
+	}
+	return { name: "210-project",
+		centrePlan: loaded.value,
+		savePath: savePath
+	};
 }
