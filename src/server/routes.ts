@@ -33,9 +33,89 @@ export function viewStudents(request: HttpRequest, service: AppService): HttpRes
 	})))
 }
 
-export async function enrollStudent(request: HttpRequest, service: AppService): HttpResponse {
+function studenttoData(student: Student) {
+    return {
+        name: student.Name,
+        grade: student.Grade,
+        subject: student.Subject,
+        status: student.Status
+    };
+}
 
-	if ( request.body === null || Array.isArray(request.body) ||request.body === undefined
-	){ return fail(400,"request is malformed")}
-	const bodyreq = req.body
+export async function searchStudent(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+
+	const name = request.params.name
+
+	const ans = service.centrePlan.findStudent(name)
+	if (!ans.ok){
+		return fail(404,ans.error)
+	}
+	return respond(200,studenttoData(ans.value))
+}
+
+export async function changeStudentStatus(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+
+	if (request.body === null||  typeof request.body !== "object" || Array.isArray(request.body))
+	{return fail(400, 'malformed request')}
+	const bodyreq = request.body
+	if (!("status" in bodyreq) ||bodyreq.status !== "active" &&
+        bodyreq.status !== "paused" && bodyreq.status !== "stopped"){
+			return fail(400, "invalid student status");
+		}
+	const name = request.params.name;
+
+    const ans = service.centrePlan.changeStatus(name, bodyreq.status);
+
+    if (!ans.ok) {
+        return fail(400, ans.error);
+    }
+	service.centrePlan = ans.value
+	const save = await saveCentrePlan(service);
+
+    if (!save.ok) {
+        return fail(500, save.error);
+    }
+	const newv = ans.value.findStudent(name);
+
+    if (!newv.ok) {
+        return fail(500, newv.error);
+    } return respond(200, studenttoData(newv.value))
+}
+
+
+export async function enrollStudent(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+
+	if (request.body === null||  typeof request.body !== "object" || Array.isArray(request.body))
+	{return fail(400, 'malformed request')}
+
+	const bodyreq = request.body
+	if ( !("name" in bodyreq) ||!("grade" in bodyreq)||!("subject" in bodyreq) ||
+        !("status" in bodyreq)||typeof bodyreq.name !== "string"||typeof bodyreq.grade !== "number" ||
+        (bodyreq.subject !== "math" && bodyreq.subject !== "science" &&
+         bodyreq.subject !== "reading")||(bodyreq.status !== "active" &&
+         bodyreq.status !== "paused" &&bodyreq.status !== "stopped")){
+			return fail(400, "invalid student status");
+		}
+	let student: Student 
+	 try {
+        student = new Student(
+            bodyreq.name,
+            bodyreq.grade,
+            bodyreq.subject,
+            bodyreq.status
+        );
+    } catch (error) {
+        return fail(400, String(error));
+    }
+	const ans = service.centrePlan.enrollStudent(student)
+
+    if (!ans.ok) {
+        return fail(400, ans.error);
+    }
+	service.centrePlan = ans.value
+	const save = await saveCentrePlan(service);
+
+    if (!save.ok) {
+        return fail(500, save.error);
+    } return respond(200, studenttoData(student))
 }
