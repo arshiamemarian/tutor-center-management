@@ -102,4 +102,4 @@ As a tutoring centre manager, I want application load the previously saved data 
 * If there are no previously saved CentrePlans it starts with an empty list.
 
 #### Error Criteria
-* When the file cannot be read or does not hold a JSON array, it returns an error having recorded nothing and stating why not.
+* When the file cannot be read or does not conatin a valid JSON, or has data that is meet requirments of a valid centreplan, it returns an error having loaded nothing and stating why not.
