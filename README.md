@@ -75,8 +75,31 @@ For Phase 1 you will mainly edit this file and add new model files to your `src/
 #### Success Criteria
 
 * If I change a student status to a new status (eg from active to stopped), the status of the student should be modified to reflect that state ("stopped")
-* If I change a student status to what it already was, the status of student should remain the same
+* If I change a student status it should not lead to any other modification ot the centreplan or other students informations
 
 #### Error Criteria
 
-* If a student's new status is not one of defined terms "stopped" "active" or "paused" the programm shoudl produce an error stating it
+* If a student's new status is same as their current ones it shouuld produce an error saying the students status is already what is intended
+* If a student name cannot be found in the centrePlan it should give an error stating that his student is not in the centrePlan
+
+### Story 5: SaveCentrePlan
+
+#### Statement
+As a tutoring centre manager, I want to save the CentrePlan after some changes are done and final, so when server restarts, i can acsses the latest data and note lose any information.
+#### Success Criteria
+* After the server restars, the latest saved Centreplan version is loaded from the SaveCentrePlan.
+* The loaded CentrePlan has the same number of tutors and student list as the saved CentrePlan.
+
+#### Error Criteria
+* If the funcntion is not able to save file, it should report an error indicating that the data could not be save and why not.
+
+### Story 6: LoadCentrePlan
+As a tutoring centre manager, I want application load the previously saved data through SaveCentrePlan when the server starts, so each time I can continue managing students, whitout having to enter the CentrePlan again.
+
+#### Success Criteria
+* When server starts, it loads the data previously saved througgh SaveCentrePlan into an  empty CentrePlan.
+* The restored CentrePlan holds the same tutorNo and same student list as the one saved before.
+* If there are no previously saved CentrePlans it starts with an empty list.
+
+#### Error Criteria
+* When the file cannot be read or does not hold a JSON array, it returns an error having recorded nothing and stating why not.
