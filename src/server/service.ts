@@ -75,7 +75,7 @@ export async function saveCentrePlan(service:AppService):  Promise<Result<void, 
  *
  * @returns the service handlers will be given
  */
-export async function startService(savePath: string): Promise<AppService> {
+export async function startService(savePath: string= "data/centre-plan.json"): Promise<AppService> {
 	const loaded = await loadCentrePlan(savePath); // in Phase 2, load saved state here
 	if (!loaded.ok){
 		throw new Error(loaded.error)
