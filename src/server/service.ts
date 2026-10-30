@@ -26,7 +26,10 @@ export async function loadCentrePlan(path:string): Promise<Result<CentrePlan,str
 	if (file.value === undefined){
 		return ok(new CentrePlan(0,[]));
 	}
-	const data = file.value as Record<string, unknown>
+	if (file.value === null ||typeof file.value !== "object" ||Array.isArray(file.value)) 
+	{ return err("the centreplan deos not meet centreplan invariants");}
+
+	const data = file.value as Record<string, unknown>;
 
 	if ( typeof data.tutorNo !== "number"||
 		 !Number.isInteger(data.tutorNo)||
@@ -39,16 +42,21 @@ export async function loadCentrePlan(path:string): Promise<Result<CentrePlan,str
 	const students: Student[] = [];
 
 	for (const st of data.studentList){
-		if( st === null||Array.isArray(st)
-		){return err("the file contains an invalid student")}
+	 if (st === null ||typeof st !== "object" ||Array.isArray(st)
+    ) { return err("the file contains an invalid student")}
+    if (st.subject !== "math" && st.subject !== "reading" && st.subject !== "science"
+    ) {return err("the subject does not meet subject invariant");
+    }
 
+    if (st.status !== "active" &&st.status !== "paused" &&st.status !== "stopped"
+    ) { return err("the status does not meet status invariant");}
 	try{
 		const student = new Student(st.name,st.grade,st.subject,st.status)
 
 		students.push(student)
 	}catch (error){
 		return err("the saved student is invalid"+ String(error))
-	}	}
+	}}
 	try {const CP = new CentrePlan(data.tutorNo, students);
 		return ok(CP)
 	} catch (error){

@@ -6,8 +6,13 @@ import { saveCentrePlan } from "./service";
  * The route table mapping routes to handlers. Routes are tried in order
  * and the first match is used. Add a row for each of your endpoints.
  */
-export const routes: Route<AppService>[] = [{ method: "GET", pattern: "/health", handler: getHealth }];
-
+export const routes: Route<AppService>[] =  [
+    { method: "GET", pattern: "/health", handler: getHealth },
+    { method: "GET", pattern: "/students", handler: viewStudents },
+    { method: "POST", pattern: "/students", handler: enrollStudent },
+    { method: "GET", pattern: "/students/:name", handler: searchStudent },
+    { method: "PUT", pattern: "/students/:name/status", handler: changeStudentStatus }
+];
 /**
  * An example handler: GET /health reports the service name. Replace it with
  * your own handlers. A handler checks the request, calls the model in
@@ -117,5 +122,5 @@ export async function enrollStudent(request: HttpRequest, service: AppService): 
 
     if (!save.ok) {
         return fail(500, save.error);
-    } return respond(200, studenttoData(student))
+    } return respond(201, studenttoData(student))
 }
