@@ -155,7 +155,7 @@ export class CentrePlan {
 	} else {
 		const ans: Student[] = this.studentList.map((s: Student) => {
 			if (s.Name === name) {
-				return new Student( s.Name, s.Subject, s.Grade, newstat);
+				return new Student( s.Name, s.Grade,s.Subject, newstat);
 			} else {
 				return s;
 			}

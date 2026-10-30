@@ -85,51 +85,52 @@ describe("Class CentrePlan", () => {
 		expect (()=> new CentrePlan(3.2, [Jay, Kai, Ali, CX])).to.throw("The number of tutors has to be whole number equal to or bigger than 0")
 		});
 });
+
 describe("viewBySubject", () => {
 	test("gives an error beacuse studentlist is empty", () =>
-		expect(viewBySubject(CP1, "math")).to.deep.equal({
+		expect(CP1.viewBySubject("math")).to.deep.equal({
 			ok: false,
 			error: "The studentList is empty and therfore cannot be filtred for students with same subject",
 		}));
 	test("return an empty list since there arent any students who share a subject", () =>
-		expect(viewBySubject(CP2, "math")).to.deep.equal({
+		expect(CP2.viewBySubject("math")).to.deep.equal({
 			ok: true,
 			value: [],
 		}));
 	test("return an a list of students who share a subject", () =>
-		expect(viewBySubject(CP3, "math")).to.deep.equal({
+		expect(CP3.viewBySubject( "math")).to.deep.equal({
 			ok: true,
 			value: [Ali],
 		}));
 	test("return an a list of students who share a subject2", () =>
-		expect(viewBySubject(CP3, "reading")).to.deep.equal({
+		expect(CP3.viewBySubject( "reading")).to.deep.equal({
 			ok: true,
 			value: [CX, Kai],
 		}));
 });
 describe("enrollStudent", () => {
 	test("gives an error because student is already enrolled", () =>
-		expect(enrollStudent(Ali, CP3)).to.deep.equal({
+		expect(CP3.enrollStudent(Ali)).to.deep.equal({
 			ok: false,
 			error: "this student is already enrolled in this centreplan",
 		}));
 	test("gives an error because number of students exceeds tutor handling treshold", () =>
-		expect(enrollStudent(Ali, CP4)).to.deep.equal({
+		expect(CP4.enrollStudent(Ali)).to.deep.equal({
 			ok: false,
 			error: "enrolling a new student exceeds the tutor handling treshold, each tutor can handle 3 students at max",
 		}));
 	test("gives an error because number of students exceeds tutor handling 2", () =>
-		expect(enrollStudent(Jay, CP5)).to.deep.equal({
+		expect(CP5.enrollStudent(Jay)).to.deep.equal({
 			ok: false,
 			error: "enrolling a new student exceeds the tutor handling treshold, each tutor can handle 3 students at max",
 		}));
 	test("adds a student to an empty section", () =>
-		expect(enrollStudent(Jay, CP1)).to.deep.equal({
+		expect(CP1.enrollStudent(Jay)).to.deep.equal({
 			ok: true,
 			value: { tutorNo: 3, studentList: [Jay] },
 		}));
 	test("adds a student to and checks other ones remain the same", () =>
-		expect(enrollStudent(Ali, CP2)).to.deep.equal({
+		expect(CP2.enrollStudent(Ali)).to.deep.equal({
 			ok: true,
 			value: { tutorNo: 3, studentList: [CX, Kai, Jay, Ali] },
 		}));
@@ -137,22 +138,22 @@ describe("enrollStudent", () => {
 
 describe("findStudent", () => {
 	test("gives an error because cannot find it", () =>
-		expect(findStudent("K", CP3)).to.deep.equal({
+		expect(CP3.findStudent("K")).to.deep.equal({
 			ok: false,
 			error: "such a student is not enrolled in the input centreplan",
 		}));
 	test("gives an error because cannot find it(empty list)", () =>
-		expect(findStudent("Ali", CP1)).to.deep.equal({
+		expect(CP1.findStudent("Ali")).to.deep.equal({
 			ok: false,
 			error: "such a student is not enrolled in the input centreplan",
 		}));
 	test("finds the student", () =>
-		expect(findStudent("Ali", CP3)).to.deep.equal({
+		expect(CP3.findStudent("Ali")).to.deep.equal({
 			ok: true,
 			value: Ali,
 		}));
 	test("finds the student2", () =>
-		expect(findStudent("CX", CP2)).to.deep.equal({
+		expect(CP2.findStudent("CX")).to.deep.equal({
 			ok: true,
 			value: CX,
 		}));
@@ -160,27 +161,27 @@ describe("findStudent", () => {
 
 describe("changeStatus", () => {
 	test("gives an error because cannot find it", () =>
-		expect(changeStatus("K", "active", CP3)).to.deep.equal({
+		expect(CP3.changeStatus("K", "active")).to.deep.equal({
 			ok: false,
 			error: "the mentioned student is not in the given centerplan student list",
 		}));
 	test("gives an error because cannot find it, empty centreplan studentlist", () =>
-		expect(changeStatus("K", "active", CP1)).to.deep.equal({
+		expect(CP1.changeStatus("K", "active")).to.deep.equal({
 			ok: false,
 			error: "the mentioned student is not in the given centerplan student list",
 		}));
 	test("gives an error status is simmilar", () =>
-		expect(changeStatus("Ali", "active", CP3)).to.deep.equal({
+		expect(CP3.changeStatus("Ali", "active")).to.deep.equal({
 			ok: false,
 			error: "the current and new status of mentioned student are same",
 		}));
 	test("changes the status of stuedntt CX in Cp2", () =>
-		expect(changeStatus("CX", "active", CP2)).to.deep.equal({
+		expect(CP2.changeStatus("CX", "active")).to.deep.equal({
 			ok: true,
 			value: { tutorNo: 3, studentList: [CXu, Kai, Jay] },
 		}));
 	test("changes status  of student Ali in Cp3", () =>
-		expect(changeStatus("Ali", "stopped", CP3)).to.deep.equal({
+		expect(CP3.changeStatus("Ali", "stopped")).to.deep.equal({
 			ok: true,
 			value: { tutorNo: 2, studentList: [CX, Aliu, Jay, Kai, Charlie] },
 		}));
