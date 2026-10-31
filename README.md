@@ -103,3 +103,24 @@ As a tutoring centre manager, I want application load the previously saved data 
 
 #### Error Criteria
 * When the file cannot be read or does not conatin a valid JSON, or has data that is meet requirments of a valid centreplan, it returns an error having loaded nothing and stating why not.
+
+
+### Story 7: Remove Student
+As a tutoring centre manager, I want to remove specfifc students from centreplan in cases of moving, leaving, being sick, etc. So that I can fill the extra spots and keep the profits
+#### Success Criteria
+* If the student is in the centrePlan studentList, If I remove them, they will be removed from centreplan studentlist
+* When I search for the removed student the system gives an error stating they could not be found.
+
+#### Error Criteria
+* If no student with the given info does not exist the function produces an error stating the student could not be found.
+* If the studentList of centreplan is empty, the function gives an error stating the list is empty
+
+### Story 8: StudentCount
+As a tutoring centre manager, I want to be able to see  the number of students enrolled in a centreplan Studentlist, so I can mointor enrolled students and plan for tutor recuritment an dassignment.
+#### Success Criteria
+* When I requqest student count, the function return the number of all students in the CentrePlan.
+* For an empty studentlist of a centreplan the function return 0.
+* After getting the count of students, the centreplan and its student plan remains unchanged.
+
+#### Error Criteria
+* Given that the Centreplan is invalid or cannot be found when I request the student count, the system gives an error stating such centreplan does not exist.
