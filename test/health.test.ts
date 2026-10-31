@@ -144,8 +144,25 @@ describe("routes",()=>{
 			expect(response.status).toBe(400);
 		} finally {await rm(dir, { recursive: true, force: true });}
 	});
-
-
-
-
+	test("GET /students successfully returns an empty list when there are no students that have the subject", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
+			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
+		try {const service = await startService(savePath);
+			const response = await dispatch(routes, service, "GET", "/students?subject=science", undefined);
+			expect(response.status).toBe(200);
+			expect(response.body).toEqual([]);
+		} finally {await rm(dir, { recursive: true, force: true });}
+	});
+	test("POST /students cannot enroll beacuse of missing student info", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: []}));
+		try {const service = await startService(savePath);
+			const response = await dispatch(routes, service, "POST", "/students",
+				{ name: "Ali", grade: 8, subject: "math" });
+			expect(response.status).toBe(400);
+		} finally {await rm(dir, { recursive: true, force: true });}
+	});
 })

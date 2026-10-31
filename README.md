@@ -19,6 +19,9 @@ The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/202
 The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
+### GenAi useage disclosure
+
+Inthe project genai was used mainly for purposes of learning unfammilar concepts, finding a way to implement change status function(mainly to udnersatnd PUT since it was not tought and google was not complelty understandable), and some to understand and learnnew functions taht were used for etsting 
 
 ### Story 1: View students in a specific subjet
 
