@@ -110,6 +110,40 @@ describe("routes",()=>{
 			await rm(dir, { recursive: true, force: true });
 		}
 	});
+	test("PUT /students/:name/staus succesfuly changes student status", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
+			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
+		try {const service = await startService(savePath);
+			const response = await dispatch(routes, service, "PUT", "/students/Ali/status",{ status: "paused" });
+			expect(response.status).toBe(200);
+			expect(response.body).toEqual({name: "Ali", grade: 8, subject: "math", status: "paused"});
+		} finally {	await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test("PUT /students/:name/status gives an error because status is invalid", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
+			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
+		try {const service = await startService(savePath);
+			const response = await dispatch(routes, service, "PUT", "/students/Ali/status",{ status: "sleeping" });
+			expect(response.status).toBe(400);
+		} finally {await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test("POST /students gives error because it already exists", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
+			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
+		try {const service = await startService(savePath);
+			const response = await dispatch(routes, service, "POST", "/students",
+				{ name: "Ali", grade: 8, subject: "math", status: "active" });
+			expect(response.status).toBe(400);
+		} finally {await rm(dir, { recursive: true, force: true });}
+	});
 
 
 
