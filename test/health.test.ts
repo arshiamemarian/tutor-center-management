@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { CentrePlan } from "../src/centerPlan";
+import { CentrePlan, Student } from "../src/centerPlan";
 import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
 import type { AppService } from "../src/server/service";
@@ -109,6 +109,7 @@ describe("routes", () => {
 			await rm(dir, { recursive: true, force: true });
 		}
 	});
+
 	test("GET /students/:name succsefuly finds student Ali", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
@@ -217,4 +218,39 @@ describe("routes", () => {
 			await rm(dir, { recursive: true, force: true });
 		}
 	});
+	test("DELETE/students/:name removes a student", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [{ name: "Ali", grade: 8, subject: "math", status: "active" }] }),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service,"DELETE", "/students/Ali", undefined);
+			expect(response.status).toBe(200);
+			expect(service.centrePlan.StudentList).toEqual([]);
+			const restart = await startService(savePath)
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test("DELETE/students/:name gives an error ebcause it cant remove a student", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: []}),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service,"DELETE", "/students/Ali", undefined);
+			expect(response.status).toBe(404);
+			expect(response.body).toHaveProperty("error");
+			const restart = await startService(savePath)
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
 });
+

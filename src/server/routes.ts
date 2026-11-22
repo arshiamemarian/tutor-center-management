@@ -11,6 +11,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/students", handler: viewStudents },
 	{ method: "POST", pattern: "/students", handler: enrollStudent },
 	{ method: "GET", pattern: "/students/:name", handler: searchStudent },
+    { method: "DELETE" , pattern: "/students/:name" , handler: removeStudent },
 	{ method: "PUT", pattern: "/students/:name/status", handler: changeStudentStatus },
 ];
 /**
@@ -90,6 +91,25 @@ export async function changeStudentStatus(request: HttpRequest, service: AppServ
 		return fail(500, newv.error);
 	}
 	return respond(200, studenttoData(newv.value));
+}
+
+
+export async function removeStudent(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+    const name = request.params.name;
+
+	const ans = service.centrePlan.removeStudent(name);
+
+    if (!ans.ok){
+        return fail(404, ans.error)
+    }
+    service.centrePlan = ans.value;
+
+    const save = await saveCentrePlan(service)
+
+    if (!save.ok){
+        return fail(500, save.error)
+    }
+    return respond (200, {message: "Student removed successfuly"})
 }
 
 export async function enrollStudent(request: HttpRequest, service: AppService): Promise<HttpResponse> {
