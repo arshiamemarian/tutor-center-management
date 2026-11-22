@@ -137,6 +137,7 @@ export class CentrePlan {
 			};
 		}
 	}
+	
 
 	public removeStudent(name:string): Result<CentrePlan, string>{
 		const found = this.studentList.find((s)=> s.Name === name)

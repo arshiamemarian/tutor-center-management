@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { CentrePlan, Student } from "../src/centerPlan";
 import vitestConfig from "../vitest.config";
+import { validate } from "zod";
 
 const CX: Student = new Student("CX", 11, "reading", "paused");
 const CXu: Student = new Student("CX", 11, "reading", "active");
@@ -168,6 +169,30 @@ describe("findStudent", () => {
 			ok: true,
 			value: CX,
 		}));
+});
+
+describe("removeStudent", () => {
+	test("gives an error because cannot find the student", () =>
+		expect(CP3.removeStudent("DNE")).to.deep.equal({
+			ok: false,
+			error: "the mentioned student is not enroled in the centreplan",
+		}));
+	test("gives an error because cannot find the student(empty studentlist)", () =>
+		expect(CP1.removeStudent("Kai")).to.deep.equal({
+			ok: false,
+			error: "the mentioned student is not enroled in the centreplan",
+		}));
+	test("removes the student from a centreplan", () =>
+		expect(CP3.removeStudent("Ali")).to.deep.equal({
+			ok: true,
+			value:new CentrePlan(2,[CX,Jay,Kai,Charlie]),
+		}));
+	test("removes the student from a centreplan", () =>
+		expect(CP2.removeStudent("CX")).to.deep.equal({
+			ok: true,
+			value:new CentrePlan(3,[Kai,Jay]),
+		}));
+	
 });
 
 describe("changeStatus", () => {
