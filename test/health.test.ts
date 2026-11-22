@@ -1,13 +1,11 @@
-
-import { describe, expect, test } from "vitest";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { CentrePlan } from "../src/centerPlan";
 import { join } from "node:path";
-import type { AppService } from "../src/server/service";
-
+import { describe, expect, test } from "vitest";
+import { CentrePlan } from "../src/centerPlan";
 import { dispatch } from "../src/server/framework/router";
 import { routes } from "../src/server/routes";
+import type { AppService } from "../src/server/service";
 import { startService } from "../src/server/service";
 
 // An example endpoint You won't need this until Phase 2,
@@ -29,81 +27,111 @@ describe("GET /health", () => {
 	});
 });
 
-describe("routes",()=>{
-	test("GET /students succesfuly views students who have same subject",async()=>{
+describe("routes", () => {
+	test("GET /students succesfuly views students who have same subject", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
-        const savePath = join(dir, "centre-plan.json");
-        await writeFile(savePath, JSON.stringify({ tutorNo: 1,studentList: [
-                { name: "Ali", grade: 8, subject: "math", status: "active" },
-                { name: "Sara", grade: 9, subject: "reading", status: "paused" }]
-        }));
-		 try {const service = await startService(savePath);
-            const response = await dispatch( routes, service, "GET", "/students?subject=math", undefined);
-            expect(response.status).toBe(200);
-            expect(response.body).toEqual([{ name: "Ali", grade: 8, subject: "math", status: "active"}])}finally {
-            await rm(dir, { recursive: true, force: true });
-        }
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(
+			savePath,
+			JSON.stringify({
+				tutorNo: 1,
+				studentList: [
+					{ name: "Ali", grade: 8, subject: "math", status: "active" },
+					{ name: "Sara", grade: 9, subject: "reading", status: "paused" },
+				],
+			}),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "GET", "/students?subject=math", undefined);
+			expect(response.status).toBe(200);
+			expect(response.body).toEqual([{ name: "Ali", grade: 8, subject: "math", status: "active" }]);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
 
-	})
-
-	test("GET /students gives an error because subject is invalid",async()=>{
+	test("GET /students gives an error because subject is invalid", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
-        const savePath = join(dir, "centre-plan.json");
-        await writeFile(savePath, JSON.stringify({ tutorNo: 1,studentList: [
-                { name: "Ali", grade: 8, subject: "math", status: "active" },
-                { name: "Sara", grade: 9, subject: "reading", status: "paused" }]
-        }));
-		 try {const service = await startService(savePath);
-            const response = await dispatch( routes, service, "GET", "/students?subject=wrong", undefined);
-            expect(response.status).toBe(400);
-		 }finally {
-            await rm(dir, { recursive: true, force: true });
-        }
-
-	})
+		const savePath = join(dir, "centre-plan.json");
+		await writeFile(
+			savePath,
+			JSON.stringify({
+				tutorNo: 1,
+				studentList: [
+					{ name: "Ali", grade: 8, subject: "math", status: "active" },
+					{ name: "Sara", grade: 9, subject: "reading", status: "paused" },
+				],
+			}),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "GET", "/students?subject=wrong", undefined);
+			expect(response.status).toBe(400);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
 	test("POST /students succesfuly enrols a student", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: []}));
+		await writeFile(savePath, JSON.stringify({ tutorNo: 1, studentList: [] }));
 
-		try {const service = await startService(savePath);
-			const response = await dispatch(routes, service, "POST", "/students",
-				{ name: "Ali", grade: 8, subject: "math", status: "active" });
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "POST", "/students", {
+				name: "Ali",
+				grade: 8,
+				subject: "math",
+				status: "active",
+			});
 			expect(response.status).toBe(201);
-			expect(response.body).toEqual({name: "Ali", grade: 8, subject: "math", status: "active"});
-		} finally {await rm(dir, { recursive: true, force: true });
+			expect(response.body).toEqual({ name: "Ali", grade: 8, subject: "math", status: "active" });
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 	test("POST /students gives an error because grade does not meet invariant", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: []}));
+		await writeFile(savePath, JSON.stringify({ tutorNo: 1, studentList: [] }));
 
-		try {const service = await startService(savePath);
-			const response = await dispatch(routes, service, "POST", "/students",
-				{ name: "Ali", grade: 20, subject: "math", status: "active" });
-			expect(response.status).toBe(400)} finally {await rm(dir, { recursive: true, force: true });
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "POST", "/students", {
+				name: "Ali",
+				grade: 20,
+				subject: "math",
+				status: "active",
+			});
+			expect(response.status).toBe(400);
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 	test("GET /students/:name succsefuly finds student Ali", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
-			{ name: "Ali", grade: 8, subject: "math", status: "active" }
-		]}));
-		try {const service = await startService(savePath);
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [{ name: "Ali", grade: 8, subject: "math", status: "active" }] }),
+		);
+		try {
+			const service = await startService(savePath);
 			const response = await dispatch(routes, service, "GET", "/students/Ali", undefined);
 			expect(response.status).toBe(200);
-			expect(response.body).toEqual({name: "Ali", grade: 8, subject: "math", status: "active"});
-		} finally {await rm(dir, { recursive: true, force: true });
+			expect(response.body).toEqual({ name: "Ali", grade: 8, subject: "math", status: "active" });
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 	test("GET /students/:name gives an error because student Ali could bot be found", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: []}));
+		await writeFile(savePath, JSON.stringify({ tutorNo: 1, studentList: [] }));
 
-		try {const service = await startService(savePath);
+		try {
+			const service = await startService(savePath);
 			const response = await dispatch(routes, service, "GET", "/students/Ali", undefined);
 			expect(response.status).toBe(404);
 		} finally {
@@ -113,56 +141,80 @@ describe("routes",()=>{
 	test("PUT /students/:name/staus succesfuly changes student status", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
-			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
-		try {const service = await startService(savePath);
-			const response = await dispatch(routes, service, "PUT", "/students/Ali/status",{ status: "paused" });
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [{ name: "Ali", grade: 8, subject: "math", status: "active" }] }),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "PUT", "/students/Ali/status", { status: "paused" });
 			expect(response.status).toBe(200);
-			expect(response.body).toEqual({name: "Ali", grade: 8, subject: "math", status: "paused"});
-		} finally {	await rm(dir, { recursive: true, force: true });
+			expect(response.body).toEqual({ name: "Ali", grade: 8, subject: "math", status: "paused" });
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 	test("PUT /students/:name/status gives an error because status is invalid", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
-			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
-		try {const service = await startService(savePath);
-			const response = await dispatch(routes, service, "PUT", "/students/Ali/status",{ status: "sleeping" });
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [{ name: "Ali", grade: 8, subject: "math", status: "active" }] }),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "PUT", "/students/Ali/status", { status: "sleeping" });
 			expect(response.status).toBe(400);
-		} finally {await rm(dir, { recursive: true, force: true });
+		} finally {
+			await rm(dir, { recursive: true, force: true });
 		}
 	});
 	test("POST /students gives error because it already exists", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
-			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
-		try {const service = await startService(savePath);
-			const response = await dispatch(routes, service, "POST", "/students",
-				{ name: "Ali", grade: 8, subject: "math", status: "active" });
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [{ name: "Ali", grade: 8, subject: "math", status: "active" }] }),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "POST", "/students", {
+				name: "Ali",
+				grade: 8,
+				subject: "math",
+				status: "active",
+			});
 			expect(response.status).toBe(400);
-		} finally {await rm(dir, { recursive: true, force: true });}
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
 	});
 	test("GET /students successfully returns an empty list when there are no students that have the subject", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: [
-			{ name: "Ali", grade: 8, subject: "math", status: "active" }]}));
-		try {const service = await startService(savePath);
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [{ name: "Ali", grade: 8, subject: "math", status: "active" }] }),
+		);
+		try {
+			const service = await startService(savePath);
 			const response = await dispatch(routes, service, "GET", "/students?subject=science", undefined);
 			expect(response.status).toBe(200);
 			expect(response.body).toEqual([]);
-		} finally {await rm(dir, { recursive: true, force: true });}
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
 	});
 	test("POST /students cannot enroll beacuse of missing student info", async () => {
 		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
 		const savePath = join(dir, "centre-plan.json");
-		await writeFile(savePath, JSON.stringify({tutorNo: 1,studentList: []}));
-		try {const service = await startService(savePath);
-			const response = await dispatch(routes, service, "POST", "/students",
-				{ name: "Ali", grade: 8, subject: "math" });
+		await writeFile(savePath, JSON.stringify({ tutorNo: 1, studentList: [] }));
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service, "POST", "/students", { name: "Ali", grade: 8, subject: "math" });
 			expect(response.status).toBe(400);
-		} finally {await rm(dir, { recursive: true, force: true });}
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
 	});
-})
+});
