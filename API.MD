@@ -9,9 +9,9 @@ checks if the programm is fncitoning
 
 * Success: `200` with `{ ok: true, service: string }`.
 
-### GET /students
+### GET /students/:name
 
-Returns one student.
+Returns one student and their information(grade,name,subject).
 
 * Parameters: name (path), is the student's name
 * Success: `200` with `{name: string, grade: number, subject: Subject, status:Status }`.
@@ -48,4 +48,28 @@ Changes the status of a student
 * Errors:
 * `400` when the request is malformed, holds invalid student information, the new and current status are same, or student was not found.
 * `500` when saving CentrePlan fails
+
+### DELETE / students /:name
+
+removes a student from the CentrePlan
+
+* Parameters:name (path) the student's name that needs to be removed
+
+* Success: `200` with the a message (string) indicating the student was removed succsefully
+
+* Errors:
+* `404` when there are no students found with such a name in the CentrePlan(studenList).
+* `500` when saving CentrePlan cannnot be completed,  with an error message stating the reason of failure.
+
+### GET / students /count
+
+returns the totall number of currently enrolled studnets in a centreplan (student list)
+
+* Parameters:name (path) the student's name that needs to be removed
+
+* Success: `200` with the {coutn: nummber}
+
+* Errors:
+* `400` when the centreplan's studentlist is empty with an error message stating that there are no enrolled
+
 

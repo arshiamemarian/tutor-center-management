@@ -9,6 +9,7 @@ import { saveCentrePlan } from "./service";
 export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "GET", pattern: "/students", handler: viewStudents },
+	{ method: "GET", pattern: "/students/count", handler: countStudents },
 	{ method: "POST", pattern: "/students", handler: enrollStudent },
 	{ method: "GET", pattern: "/students/:name", handler: searchStudent },
     { method: "DELETE" , pattern: "/students/:name" , handler: removeStudent },
@@ -93,6 +94,15 @@ export async function changeStudentStatus(request: HttpRequest, service: AppServ
 	return respond(200, studenttoData(newv.value));
 }
 
+export function countStudents(_request: HttpRequest, service:AppService): HttpResponse{
+    const result= service.centrePlan.countStudents();
+
+    if(!result.ok){
+        return fail(400,result.error)
+    }
+    return respond(200,{count: result.value})
+}
+
 
 export async function removeStudent(request: HttpRequest, service: AppService): Promise<HttpResponse> {
     const name = request.params.name;
@@ -109,7 +119,7 @@ export async function removeStudent(request: HttpRequest, service: AppService): 
     if (!save.ok){
         return fail(500, save.error)
     }
-    return respond (200, {message: "Student removed successfuly"})
+    return respond (200, {message: "Student removed successfully"})
 }
 
 export async function enrollStudent(request: HttpRequest, service: AppService): Promise<HttpResponse> {

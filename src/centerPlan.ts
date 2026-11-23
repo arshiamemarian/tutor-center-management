@@ -137,7 +137,7 @@ export class CentrePlan {
 			};
 		}
 	}
-	
+
 
 	public removeStudent(name:string): Result<CentrePlan, string>{
 		const found = this.studentList.find((s)=> s.Name === name)
@@ -147,6 +147,14 @@ export class CentrePlan {
 		} else{
 			const ans = this.studentList.filter((s)=> s.Name!== name)
 			return {ok: true, value: new CentrePlan(this.tutorNo,ans)}
+		}
+	}
+
+	public countStudents():Result<number,string>{
+		if (this.studentList.length === 0){
+			return { ok:false, error: "there are no students enroleld in this centreplan"}
+		} else{
+		return {ok:true, value: this.studentList.length}
 		}
 	}
 

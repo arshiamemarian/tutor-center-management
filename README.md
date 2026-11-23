@@ -122,8 +122,7 @@ As a tutoring centre manager, I want to remove specfifc students from centreplan
 As a tutoring centre manager, I want to be able to see  the number of students enrolled in a centreplan Studentlist, so I can mointor enrolled students and plan for tutor recuritment an dassignment.
 #### Success Criteria
 * When I requqest student count, the function return the number of all students in the CentrePlan.
-* For an empty studentlist of a centreplan the function return 0.
 * After getting the count of students, the centreplan and its student plan remains unchanged.
 
 #### Error Criteria
-* Given that the Centreplan is invalid or cannot be found when I request the student count, the system gives an error stating such centreplan does not exist.
+* if the centreplan student list is empty the function gices an error stating that it cannot have such case

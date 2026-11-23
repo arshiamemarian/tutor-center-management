@@ -18,6 +18,7 @@ const CP2: CentrePlan = new CentrePlan(3, [CX, Kai, Jay]);
 const CP3: CentrePlan = new CentrePlan(2, [CX, Ali, Jay, Kai, Charlie]);
 const CP4: CentrePlan = new CentrePlan(1, [CX, Jay, Kai]);
 const CP5: CentrePlan = new CentrePlan(0, []);
+const CP6: CentrePlan = new CentrePlan(1, [CX]);
 
 describe("Calss Student", () => {
 	test("should creat a Student since all invariants are met", () => {
@@ -192,7 +193,30 @@ describe("removeStudent", () => {
 			ok: true,
 			value:new CentrePlan(3,[Kai,Jay]),
 		}));
-	
+});
+
+
+describe("countStudents", () => {
+	test("counts the number of students in a CentrePlan", () =>
+		expect(CP3.countStudents()).to.deep.equal({
+			ok: true,
+			value: 5,
+		}));
+	test("gives an error because student list is empty", () =>
+		expect(CP1.countStudents()).to.deep.equal({
+			ok: false,
+			error: "there are no students enroleld in this centreplan",
+		}));
+	test("returns the number of students (1 studnet) ", () =>
+		expect(CP6.countStudents()).to.deep.equal({
+			ok: true,
+			value:1,
+		}));
+	test("centreplan is unmodified", () =>{
+		const befor= CP3.StudentList
+		CP3.countStudents()
+
+		expect(CP3.StudentList).to.deep.equal(befor)});
 });
 
 describe("changeStatus", () => {

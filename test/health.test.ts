@@ -229,8 +229,12 @@ describe("routes", () => {
 			const service = await startService(savePath);
 			const response = await dispatch(routes, service,"DELETE", "/students/Ali", undefined);
 			expect(response.status).toBe(200);
+			expect(response.body).toEqual({
+				message: "Student removed successfully"
+			})
 			expect(service.centrePlan.StudentList).toEqual([]);
 			const restart = await startService(savePath)
+			expect(restart.centrePlan.StudentList).toEqual([])
 		} finally {
 			await rm(dir, { recursive: true, force: true });
 		}
@@ -248,6 +252,43 @@ describe("routes", () => {
 			expect(response.status).toBe(404);
 			expect(response.body).toHaveProperty("error");
 			const restart = await startService(savePath)
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test("Get /students/count return the number of students enrolled", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: [
+				{ name: "Ali", grade: 8, subject: "math", status: "active" },
+				{ name: "Ahmad", grade: 9, subject: "math", status: "active" }]}),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service,"GET", "/students/count", undefined);
+			expect(response.status).toBe(200);
+			expect(response.body).toEqual({count:2});
+			const restart = await startService(savePath)
+		} finally {
+			await rm(dir, { recursive: true, force: true });
+		}
+	});
+	test("Get /students/count returns an error because there are no enrolled students", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "centre-plan-"));
+		const savePath = join(dir, "centre-plan.json");
+
+		await writeFile(
+			savePath,
+			JSON.stringify({ tutorNo: 1, studentList: []}),
+		);
+		try {
+			const service = await startService(savePath);
+			const response = await dispatch(routes, service,"GET", "/students/count", undefined);
+			expect(response.status).toBe(400);
+			expect(response.body).toHaveProperty("error")
 		} finally {
 			await rm(dir, { recursive: true, force: true });
 		}
