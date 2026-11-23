@@ -2,11 +2,78 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>CPSC 210 Project</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Tutoring Centre Manager</title>
+		<link rel="stylesheet" href="app.css" />
+		<script type="module" src="app.js"></script>
 	</head>
 	<body>
-		<h1>CPSC 210 Project</h1>
-		<p>The server is running. Try <a href="health">/health</a>.</p>
-		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
+		<header>
+			<h1>Tutoring Centre Manager</h1>
+			<p>Manage students, subjects, and tutoring status.</p>
+		</header>
+
+		<main>
+			<section>
+				<h2>Student Overview</h2>
+				<p>Total students: <span id="student-count">Not loaded</span></p>
+				<button id="count-students">Refresh student count</button>
+			</section>
+
+			<section>
+				<h2>View Students by Subject</h2>
+				<label for="view-subject">Choose a subject:</label>
+				<select id="view-subject">
+					<option value="math">Math</option>
+					<option value="reading">Reading</option>
+					<option value="science">Science</option>
+				</select>
+				<button id="view-students">View Students</button>
+				<div id="student-list"></div>
+			</section>
+
+			<section>
+				<h2>Enroll a Student</h2>
+				<form id="enroll-form">
+					<label for="student-name">Name:</label>
+					<input id="student-name" name="name" required />
+
+					<label for="student-grade">Grade:</label>
+					<input id="student-grade" name="grade" type="number" required />
+
+					<label for="student-subject">Subject:</label>
+					<select id="student-subject" name="subject">
+						<option value="math">Math</option>
+						<option value="reading">Reading</option>
+						<option value="science">Science</option>
+					</select>
+
+					<label for="student-status">Status:</label>
+					<select id="student-status" name="status">
+						<option value="active">Active</option>
+						<option value="paused">Paused</option>
+						<option value="stopped">Stopped</option>
+					</select>
+
+					<button type="submit">Enroll Student</button>
+				</form>
+			</section>
+
+			<section>
+				<h2>Find a Student</h2>
+				<label for="search-name">Student name:</label>
+				<input id="search-name" />
+				<button id="search-student">Search</button>
+				<div id="search-result"></div>
+			</section>
+
+			<section>
+				<h2>Student Actions</h2>
+				<p>Search for a student above to find their information before changing their status or removing them.</p>
+				<div id="student-actions"></div>
+			</section>
+
+			<p id="message" role="status" aria-live="polite"></p>
+		</main>
 	</body>
 </html>
