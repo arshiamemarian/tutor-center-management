@@ -1,8 +1,11 @@
 import {err, ok, type Result} from "../result"
-import { Status, Subject } from "../centerPlan"
+import { type Status, type Subject } from "../centerPlan"
+
+/** The shape of `fetch`: the browser's own function has this type. */
+export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 
-
+/** information of a student  */
 export type StudentData={
     name: string;
     grade:number;
@@ -10,86 +13,46 @@ export type StudentData={
     status:Status
 }
 
-
-function isStudentData(value: unknown): value is StudentData {
-	return (
-		typeof value === "object" && value !== null && "name" in value &&
-		typeof value.name === "string" && "grade" in value && typeof value.grade === "number" &&
-		"subject" in value && (value.subject === "math" || value.subject === "reading" || value.subject === "science") &&
-		"status" in value && (value.status === "stopped" || value.status === "active" || value.status === "paused")
-	);
+/**
+ * The fields of a JSON object.
+ *
+ * @param {unknown} value a parsed JSON value
+ * @returns {Record<string, unknown> | undefined} a shallow copy of its fields, or undefined if value
+ *   is null, an array, or not an object
+ */
+function fieldsOf(value: unknown): Record<string, unknown> | undefined {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+		return undefined;
+	}
+	return Object.fromEntries(Object.entries(value));
 }
 
-
-export async function getStudent(name: string): Promise<Result<StudentData,string>>{
-    const response = await fetch(`students/${encodeURIComponent(name)}`);
-
-    if (!response.ok){
-        const body = await response.json();
-        if (typeof body === "object" && body !== null && 
-            "error" in body && typeof body.error ==="string"
-        ){
-            return err(body.error)
-        }return err("could nont find mentioned student")
-    }
-    const body = await response.json()
-
-    if(typeof body !== "object" ||body === null || !("name" in body) ||
-		typeof body.name !== "string" || !("grade" in body) || typeof body.grade !== "number" ||
-		!("subject" in body) ||	(body.subject !== "math" && body.subject !== "reading" &&
-        body.subject !== "science") ||!("status" in body) ||
-		(body.status !== "stopped" && body.status !== "active" && body.status !== "paused")
-	){
-        return err("server had student data that could not be validated")
-    }
-    return ok({
-        name:body.name,grade:body.grade,subject:body.subject,status:body.status 
-     })
+/**
+ * One field that must be a string.
+ *
+ * @param {Record<string, unknown>} fields an object's fields
+ * @param {string} name the field to read
+ * @returns {Result<string, string>} the string, or "expected a string for <name>"
+ */
+function stringField(fields: Record<string, unknown>, name: string): Result<string, string> {
+	const value = fields[name];
+	if (typeof value !== "string") {
+		return { ok: false, error: "expected a string for " + name };
+	}
+	return { ok: true, value: value };
 }
 
-
-
-
-
-export async function getStudents(subject: Subject): Promise<Result<StudentData[], string>> {
-	const response = await fetch(`students?subject=${subject}`);
-
-	if (!response.ok) {
-		const body: unknown = await response.json();
-		if (
-			typeof body === "object" &&	body !== null && "error" in body && typeof body.error === "string"
-		) {
-			return err(body.error);
-		}
-		return err("the mentioned student could not be foudn");
+/**
+ * One field that must be a finite number.
+ *
+ * @param {Record<string, unknown>} fields an object's fields
+ * @param {string} name the field to read
+ * @returns {Result<number, string>} the number, or "expected a number for <name>"
+ */
+function numberField(fields: Record<string, unknown>, name: string): Result<number, string> {
+	const value = fields[name];
+	if (typeof value !== "number" || Number.isFinite(value) === false) {
+		return { ok: false, error: "expected a number for " + name };
 	}
-
-	const body: unknown = await response.json();
-
-	if (!Array.isArray(body)) {
-		return err("server had student data that could not be validated");
-	}
-
-	const students: StudentData[] = [];
-
-	for (const student of body) {
-		if (
-			typeof student !== "object" ||student === null ||!("name" in student) ||
-			typeof student.name !== "string" || !("grade" in student) || typeof student.grade !== "number" ||
-			!("subject" in student) ||(student.subject !== "math" && student.subject !== "reading" 
-            && student.subject !== "science") ||!("status" in student) ||
-			(student.status !== "stopped" && student.status !== "active" && student.status !== "paused")
-		) {
-			return err("server had student data that could not be validated");
-		}
-
-		students.push({
-			name: student.name,
-			grade: student.grade,
-			subject: student.subject,
-			status: student.status,
-		});
-	}
-
-	return ok(students);
+	return { ok: true, value: value };
 }
