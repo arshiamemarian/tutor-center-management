@@ -62,7 +62,7 @@ function numberField(fields: Record<string, unknown>, name: string): Result<numb
  * Checks that a value is a StudentData.
  *
  * @param {unknown} value one entry of the GET /stations body
- * @returns {Result<StationSummary, string>} the summary, or "expected a station object" or the
+ * @returns {Result<StudentData, string>} the summary, or "expected a station object" or the
  *   first bad field's error
  */
 function toStudentData(value: unknown): Result<StudentData, string> {
@@ -132,14 +132,14 @@ async function bodyOf(response: Response): Promise<unknown> {
  *
  * @param {number} status the response's status code
  * @param {unknown} body the parsed body
- * @returns {string} the body's `error` string, or "the tide service answered with status <status>"
+ * @returns {string} the body's `error` string, or "the student service answered with status <status>"
  */
 function failureMessage(status: number, body: unknown): string {
 	const fields = fieldsOf(body);
 	if (fields !== undefined && typeof fields.error === "string") {
 		return fields.error;
 	}
-	return "the service produced following error: " + status;
+	return "the service responded: " + status;
 }
 
 /**
@@ -148,6 +148,7 @@ function failureMessage(status: number, body: unknown): string {
  *
  * @param {FetchLike} fetchLike the function to send the request with
  * @param {string} url a relative URL, such as "stations/tofino"
+ * @param {RequestInit} [init] optional request settings
  * @returns {Promise<Result<unknown, string>>} the parsed body; or the server's error message for a
  *   failure status, or "could not reach the tide service: <reason>"; never rejects
  */
@@ -226,4 +227,41 @@ export async function changeStudentStatus(fetchLike: FetchLike, name: string, st
         {method: "PUT", headers: {"Content-Type": "application/json",}, body: JSON.stringify({ status: status })});
     if (body.ok === false) {return body;
     }return toStudentData(body.value);
+}
+
+/**
+ * DELETE a student by name.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @param {string} name the student's name
+ * @returns {Promise<Result<StudentData[], string>>} the student; otherwise getJson's error, or a
+ *  shape error if the body is malformed
+ *  */
+export async function removeStudent(fetchLike: FetchLike,name: string): Promise<Result<string, string>> {
+    const body = await getJson(fetchLike,"students/" + encodeURIComponent(name),{ method: "DELETE" });
+    if (body.ok === false) {
+        return body;
+    }
+    const fields = fieldsOf(body.value);
+    if (fields === undefined) {
+        return err("expected a removal response object");
+    }return stringField(fields, "message");
+}
+
+/**
+ * GET the total number of students.
+ *
+ * @param {FetchLike} fetchLike the function to send the request with
+ * @returns {Promise<Result<StudentData[], string>>} the student; otherwise getJson's error, or a
+ *  shape error if the body is malformed
+ */
+export async function countStudents(fetchLike: FetchLike): Promise<Result<number, string>> {
+    const body = await getJson(fetchLike, "students/count");
+    if (body.ok === false) {
+		return body;
+    }
+    const fields = fieldsOf(body.value);
+    if (fields === undefined) {
+        return err("expected a count response object");
+    }return numberField(fields, "count");
 }
