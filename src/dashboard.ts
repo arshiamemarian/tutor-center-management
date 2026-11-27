@@ -88,6 +88,8 @@ export class Dashboard {
 		this.searchButton.addEventListener("click", async (): Promise<void> => {
 			await this.searchStudent();
 		});
+        await this.refreshCount();
+        await this.showStudents();
 	}
 
 	async showStudents(): Promise<void> {
