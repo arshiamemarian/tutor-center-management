@@ -1,17 +1,16 @@
-import {err, ok, type Result} from "../result"
-import { type Status, type Subject } from "../centerPlan"
+import { type Status, type Subject } from "../centerPlan";
+import { err, ok, type Result } from "../result";
 
 /** The shape of `fetch`: the browser's own function has this type. */
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
-
 /** information of a student  */
-export type StudentData={
-    name: string;
-    grade:number;
-    subject:Subject;
-    status:Status
-}
+export type StudentData = {
+	name: string;
+	grade: number;
+	subject: Subject;
+	status: Status;
+};
 
 /**
  * The fields of a JSON object.
@@ -57,7 +56,6 @@ function numberField(fields: Record<string, unknown>, name: string): Result<numb
 	return { ok: true, value: value };
 }
 
-
 /**
  * Checks that a value is a StudentData.
  *
@@ -74,7 +72,7 @@ function toStudentData(value: unknown): Result<StudentData, string> {
 	const grade = numberField(fields, "grade");
 	const subject = fields["subject"];
 	const status = fields["status"];
-	
+
 	if (name.ok === false) {
 		return name;
 	}
@@ -85,9 +83,9 @@ function toStudentData(value: unknown): Result<StudentData, string> {
 		return { ok: false, error: "expected a valid subject one of math or reading or science" };
 	}
 	if (status !== "stopped" && status !== "active" && status !== "paused") {
-        return err("expected a valid status");
-    }
-	return { ok: true, value: { name:name.value, grade:grade.value,subject:subject,status:status } };
+		return err("expected a valid status");
+	}
+	return { ok: true, value: { name: name.value, grade: grade.value, subject: subject, status: status } };
 }
 
 /**
@@ -152,9 +150,9 @@ function failureMessage(status: number, body: unknown): string {
  * @returns {Promise<Result<unknown, string>>} the parsed body; or the server's error message for a
  *   failure status, or "could not reach the tide service: <reason>"; never rejects
  */
-async function getJson(fetchLike: FetchLike, url: string,init?: RequestInit): Promise<Result<unknown, string>> {
+async function getJson(fetchLike: FetchLike, url: string, init?: RequestInit): Promise<Result<unknown, string>> {
 	try {
-		const response = await fetchLike(url,init);
+		const response = await fetchLike(url, init);
 		const body = await bodyOf(response);
 		if (response.ok === false) {
 			return { ok: false, error: failureMessage(response.status, body) };
@@ -173,7 +171,7 @@ async function getJson(fetchLike: FetchLike, url: string,init?: RequestInit): Pr
  * @returns {Promise<Result<StudentData[], string>>} the student; otherwise getJson's error, or a
  *   shape error if the body is malformed
  */
-export async function getStudents(fetchLike: FetchLike, subejct:Subject): Promise<Result<StudentData[], string>> {
+export async function getStudents(fetchLike: FetchLike, subejct: Subject): Promise<Result<StudentData[], string>> {
 	const body = await getJson(fetchLike, "students?subject=" + encodeURIComponent(subejct));
 	if (body.ok === false) {
 		return body;
@@ -190,10 +188,11 @@ export async function getStudents(fetchLike: FetchLike, subejct:Subject): Promis
  *   shape error if the body is malformed
  *  */
 export async function getStudent(fetchLike: FetchLike, name: string): Promise<Result<StudentData, string>> {
-    const body = await getJson(fetchLike,"students/" + encodeURIComponent(name));
-    if (body.ok === false) {
-        return body;
-    }  return toStudentData(body.value);
+	const body = await getJson(fetchLike, "students/" + encodeURIComponent(name));
+	if (body.ok === false) {
+		return body;
+	}
+	return toStudentData(body.value);
 }
 /**
  * POST/Student  posts a new student to the service.
@@ -203,14 +202,16 @@ export async function getStudent(fetchLike: FetchLike, name: string): Promise<Re
  * @returns {Promise<Result<StudentData[], string>>} the student; otherwise getJson's error, or a
  *  shape error if the body is malformed
  * */
-export async function enrollStudent(
-    fetchLike: FetchLike,
-    student: StudentData
-): Promise<Result<StudentData, string>> {
-    const body = await getJson(fetchLike, "students", {method: "POST", headers: {"Content-Type": "application/json", }, body: JSON.stringify(student)});
-    if (body.ok === false) {
-        return body;
-    }  return toStudentData(body.value);
+export async function enrollStudent(fetchLike: FetchLike, student: StudentData): Promise<Result<StudentData, string>> {
+	const body = await getJson(fetchLike, "students", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(student),
+	});
+	if (body.ok === false) {
+		return body;
+	}
+	return toStudentData(body.value);
 }
 
 /**
@@ -222,11 +223,20 @@ export async function enrollStudent(
  * @returns {Promise<Result<StudentData[], string>>} the student; otherwise getJson's error, or a
  *  shape error if the body is malformed
  */
-export async function changeStudentStatus(fetchLike: FetchLike, name: string, status: Status): Promise<Result<StudentData, string>> {
-    const body = await getJson( fetchLike,"students/" + encodeURIComponent(name) + "/status",
-        {method: "PUT", headers: {"Content-Type": "application/json",}, body: JSON.stringify({ status: status })});
-    if (body.ok === false) {return body;
-    }return toStudentData(body.value);
+export async function changeStudentStatus(
+	fetchLike: FetchLike,
+	name: string,
+	status: Status,
+): Promise<Result<StudentData, string>> {
+	const body = await getJson(fetchLike, "students/" + encodeURIComponent(name) + "/status", {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ status: status }),
+	});
+	if (body.ok === false) {
+		return body;
+	}
+	return toStudentData(body.value);
 }
 
 /**
@@ -237,15 +247,16 @@ export async function changeStudentStatus(fetchLike: FetchLike, name: string, st
  * @returns {Promise<Result<StudentData[], string>>} the student; otherwise getJson's error, or a
  *  shape error if the body is malformed
  *  */
-export async function removeStudent(fetchLike: FetchLike,name: string): Promise<Result<string, string>> {
-    const body = await getJson(fetchLike,"students/" + encodeURIComponent(name),{ method: "DELETE" });
-    if (body.ok === false) {
-        return body;
-    }
-    const fields = fieldsOf(body.value);
-    if (fields === undefined) {
-        return err("expected a removal response object");
-    }return stringField(fields, "message");
+export async function removeStudent(fetchLike: FetchLike, name: string): Promise<Result<string, string>> {
+	const body = await getJson(fetchLike, "students/" + encodeURIComponent(name), { method: "DELETE" });
+	if (body.ok === false) {
+		return body;
+	}
+	const fields = fieldsOf(body.value);
+	if (fields === undefined) {
+		return err("expected a removal response object");
+	}
+	return stringField(fields, "message");
 }
 
 /**
@@ -256,12 +267,13 @@ export async function removeStudent(fetchLike: FetchLike,name: string): Promise<
  *  shape error if the body is malformed
  */
 export async function countStudents(fetchLike: FetchLike): Promise<Result<number, string>> {
-    const body = await getJson(fetchLike, "students/count");
-    if (body.ok === false) {
+	const body = await getJson(fetchLike, "students/count");
+	if (body.ok === false) {
 		return body;
-    }
-    const fields = fieldsOf(body.value);
-    if (fields === undefined) {
-        return err("expected a count response object");
-    }return numberField(fields, "count");
+	}
+	const fields = fieldsOf(body.value);
+	if (fields === undefined) {
+		return err("expected a count response object");
+	}
+	return numberField(fields, "count");
 }

@@ -138,27 +138,24 @@ export class CentrePlan {
 		}
 	}
 
+	public removeStudent(name: string): Result<CentrePlan, string> {
+		const found = this.studentList.find((s) => s.Name === name);
 
-	public removeStudent(name:string): Result<CentrePlan, string>{
-		const found = this.studentList.find((s)=> s.Name === name)
-
-		if (found === undefined){
-			return{ ok :false, error:"the mentioned student is not enroled in the centreplan"}
-		} else{
-			const ans = this.studentList.filter((s)=> s.Name!== name)
-			return {ok: true, value: new CentrePlan(this.tutorNo,ans)}
+		if (found === undefined) {
+			return { ok: false, error: "the mentioned student is not enroled in the centreplan" };
+		} else {
+			const ans = this.studentList.filter((s) => s.Name !== name);
+			return { ok: true, value: new CentrePlan(this.tutorNo, ans) };
 		}
 	}
 
-	public countStudents():Result<number,string>{
-		if (this.studentList.length === 0){
-			return { ok:false, error: "there are no students enroleld in this centreplan"}
-		} else{
-		return {ok:true, value: this.studentList.length}
+	public countStudents(): Result<number, string> {
+		if (this.studentList.length === 0) {
+			return { ok: false, error: "there are no students enroleld in this centreplan" };
+		} else {
+			return { ok: true, value: this.studentList.length };
 		}
 	}
-
-
 
 	public changeStatus(name: string, newstat: Status): Result<CentrePlan, string> {
 		const find: Student | undefined = this.studentList.find((s: Student) => s.Name === name);

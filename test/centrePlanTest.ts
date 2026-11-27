@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { validate } from "zod";
 import { CentrePlan, Student } from "../src/centerPlan";
 import vitestConfig from "../vitest.config";
-import { validate } from "zod";
 
 const CX: Student = new Student("CX", 11, "reading", "paused");
 const CXu: Student = new Student("CX", 11, "reading", "active");
@@ -186,15 +186,14 @@ describe("removeStudent", () => {
 	test("removes the student from a centreplan", () =>
 		expect(CP3.removeStudent("Ali")).to.deep.equal({
 			ok: true,
-			value:new CentrePlan(2,[CX,Jay,Kai,Charlie]),
+			value: new CentrePlan(2, [CX, Jay, Kai, Charlie]),
 		}));
 	test("removes the student from a centreplan", () =>
 		expect(CP2.removeStudent("CX")).to.deep.equal({
 			ok: true,
-			value:new CentrePlan(3,[Kai,Jay]),
+			value: new CentrePlan(3, [Kai, Jay]),
 		}));
 });
-
 
 describe("countStudents", () => {
 	test("counts the number of students in a CentrePlan", () =>
@@ -210,13 +209,14 @@ describe("countStudents", () => {
 	test("returns the number of students (1 studnet) ", () =>
 		expect(CP6.countStudents()).to.deep.equal({
 			ok: true,
-			value:1,
+			value: 1,
 		}));
-	test("centreplan is unmodified", () =>{
-		const befor= CP3.StudentList
-		CP3.countStudents()
+	test("centreplan is unmodified", () => {
+		const befor = CP3.StudentList;
+		CP3.countStudents();
 
-		expect(CP3.StudentList).to.deep.equal(befor)});
+		expect(CP3.StudentList).to.deep.equal(befor);
+	});
 });
 
 describe("changeStatus", () => {

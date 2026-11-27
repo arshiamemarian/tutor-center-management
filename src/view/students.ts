@@ -1,12 +1,11 @@
-
 import type { StudentData } from "../client/api";
 
 /** One entry for the student picker. */
 export type StudentOption = {
-    /** The student name to identify the student. */
-    value: string;
-    /** What the user reads. */
-    label: string;
+	/** The student name to identify the student. */
+	value: string;
+	/** What the user reads. */
+	label: string;
 };
 
 /**
@@ -17,9 +16,8 @@ export type StudentOption = {
  * @returns {number} negative if a goes first, positive if b does, 0 for the same name
  */
 function byName(a: StudentData, b: StudentData): number {
-    return a.name.localeCompare(b.name);
+	return a.name.localeCompare(b.name);
 }
-
 
 /**
  * The student list, sorted alphabetically by name.
@@ -28,19 +26,15 @@ function byName(a: StudentData, b: StudentData): number {
  * @returns {StudentOption[]} one display entry per student
  */
 export function studentOptions(students: StudentData[]): StudentOption[] {
-    const sorted = students.slice();
-    sorted.sort(byName);
+	const sorted = students.slice();
+	sorted.sort(byName);
 
-    const options: StudentOption[] = [];
-    for (const student of sorted) {
-        const label =
-            student.name +
-            " — Grade " + student.grade +
-            " — " + student.subject +
-            " — " + student.status;
+	const options: StudentOption[] = [];
+	for (const student of sorted) {
+		const label = student.name + " — Grade " + student.grade + " — " + student.subject + " — " + student.status;
 
-        options.push({ value: student.name, label: label });
-    }
+		options.push({ value: student.name, label: label });
+	}
 
-    return options;
+	return options;
 }
