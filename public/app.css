@@ -1,0 +1,191 @@
+
+/* ---------- Global ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0B1013;
+  color: #E8F3F6;
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+/* ---------- Header ---------- */
+
+header {
+  padding: 32px 24px;
+  background: linear-gradient(135deg, #14252C, #0B1013);
+  border-bottom: 1px solid rgba(27, 166, 205, 0.35);
+}
+
+header h1 {
+  max-width: 1000px;
+  margin: 0 auto;
+  color: #E8F3F6;
+  font-size: 2rem;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Main layout ---------- */
+
+main {
+  max-width: 1050px;
+  margin: 36px auto;
+  padding: 0 22px;
+}
+
+/* ---------- Function cards ---------- */
+
+section {
+  background: linear-gradient(145deg, #17262C, #111B20);
+  border: 1px solid rgba(232, 243, 246, 0.09);
+  border-radius: 14px;
+  padding: 25px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+section:hover {
+  border-color: rgba(27, 166, 205, 0.45);
+}
+
+h2 {
+  margin-top: 0;
+  margin-bottom: 18px;
+  color: #E8F3F6;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+h3 {
+  color: #E8F3F6;
+}
+
+/* ---------- Labels and text ---------- */
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: #C4D9DF;
+  font-size: 0.93rem;
+  font-weight: 500;
+}
+
+p {
+  color: #C4D9DF;
+}
+
+/* ---------- Inputs ---------- */
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin: 7px 0 16px;
+  background-color: #0B1013;
+  color: #E8F3F6;
+  border: 1px solid #344950;
+  border-radius: 8px;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #829BA3;
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #1BA6CD;
+  box-shadow: 0 0 0 3px rgba(27, 166, 205, 0.15);
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+  padding: 11px 19px;
+  margin: 5px 5px 5px 0;
+  background: #1BA6CD;
+  color: #0B1013;
+  border: 1px solid #1BA6CD;
+  border-radius: 8px;
+  font-size: 0.93rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover {
+  background: #58C3DF;
+  border-color: #58C3DF;
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* ---------- Results and student information ---------- */
+
+#student-list,
+#search-result,
+#change-student-result,
+#remove-student-result,
+#status-controls,
+#remove-controls {
+  padding: 15px;
+  margin-top: 12px;
+  background: #0E181D;
+  color: #E8F3F6;
+  border: 1px solid #293D45;
+  border-radius: 9px;
+}
+
+#student-count {
+  color: #1BA6CD;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+#message {
+  color: #1BA6CD;
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 600px) {
+  header {
+    padding: 24px 18px;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+  }
+
+  main {
+    margin-top: 22px;
+    padding: 0 14px;
+  }
+
+  section {
+    padding: 19px;
+    margin-bottom: 18px;
+  }
+
+  button {
+    width: 100%;
+    margin: 5px 0;
+  }
+}

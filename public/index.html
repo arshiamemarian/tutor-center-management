@@ -1,79 +1,96 @@
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Tutoring Centre Manager</title>
-		<link rel="stylesheet" href="app.css" />
-		<script type="module" src="app.js"></script>
-	</head>
-	<body>
-		<header>
-			<h1>Tutoring Centre Manager</h1>
-			<p>Manage students, subjects, and tutoring status.</p>
-		</header>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Tutoring Centre Manager</title>
+        <link rel="stylesheet" href="app.css" />
+        <script type="module" src="app.js"></script>
+    </head>
+    <body>
+        <header>
+            <h1>Tutoring Centre Manager</h1>
+            <p>Manage students, subjects, and tutoring status.</p>
+        </header>
 
-		<main>
-			<section>
-				<h2>Student Overview</h2>
-				<p>Total students: <span id="student-count">Not loaded</span></p>
-				<button id="count-students">Refresh student count</button>
-			</section>
+        <main>
+            <section>
+                <h2>Enroll a Student</h2>
+                <form id="enroll-form">
+                    <label for="student-name">Name:</label>
+                    <input id="student-name" name="name" required />
 
-			<section>
-				<h2>View Students by Subject</h2>
-				<label for="view-subject">Choose a subject:</label>
-				<select id="view-subject">
-					<option value="math">Math</option>
-					<option value="reading">Reading</option>
-					<option value="science">Science</option>
-				</select>
-				<button id="view-students">View Students</button>
-				<div id="student-list"></div>
-			</section>
+                    <label for="student-grade">Grade:</label>
+                    <input id="student-grade" name="grade" type="number" required />
 
-			<section>
-				<h2>Enroll a Student</h2>
-				<form id="enroll-form">
-					<label for="student-name">Name:</label>
-					<input id="student-name" name="name" required />
+                    <label for="student-subject">Subject:</label>
+                    <select id="student-subject" name="subject">
+                        <option value="math">Math</option>
+                        <option value="reading">Reading</option>
+                        <option value="science">Science</option>
+                    </select>
 
-					<label for="student-grade">Grade:</label>
-					<input id="student-grade" name="grade" type="number" required />
+                    <label for="student-status">Status:</label>
+                    <select id="student-status" name="status">
+                        <option value="active">Active</option>
+                        <option value="paused">Paused</option>
+                        <option value="stopped">Stopped</option>
+                    </select>
 
-					<label for="student-subject">Subject:</label>
-					<select id="student-subject" name="subject">
-						<option value="math">Math</option>
-						<option value="reading">Reading</option>
-						<option value="science">Science</option>
-					</select>
+                    <button type="submit">Enroll Student</button>
+                </form>
+                <p id="enroll-message" role="status" aria-live="polite"></p>
+            </section>
 
-					<label for="student-status">Status:</label>
-					<select id="student-status" name="status">
-						<option value="active">Active</option>
-						<option value="paused">Paused</option>
-						<option value="stopped">Stopped</option>
-					</select>
+            <section>
+                <h2>Student Overview</h2>
+                <p>Total students: <span id="student-count">Not loaded</span></p>
+                <button id="count-students">Refresh Student Count</button>
+                <p id="count-message" role="status" aria-live="polite"></p>
+            </section>
 
-					<button type="submit">Enroll Student</button>
-				</form>
-			</section>
+            <section>
+                <h2>Find a Student</h2>
+                <label for="search-name">Student name:</label>
+                <input id="search-name" />
+                <button id="search-student">Search</button>
+                <div id="search-result"></div>
+                <p id="search-message" role="status" aria-live="polite"></p>
+            </section>
 
-			<section>
-				<h2>Find a Student</h2>
-				<label for="search-name">Student name:</label>
-				<input id="search-name" />
-				<button id="search-student">Search</button>
-				<div id="search-result"></div>
-			</section>
+            <section>
+                <h2>View Students by Subject</h2>
+                <label for="view-subject">Choose a subject:</label>
+                <select id="view-subject">
+                    <option value="math">Math</option>
+                    <option value="reading">Reading</option>
+                    <option value="science">Science</option>
+                </select>
+                <button id="view-students">View Students</button>
+                <div id="student-list"></div>
+                <p id="subject-message" role="status" aria-live="polite"></p>
+            </section>
 
-			<section>
-				<h2>Student Actions</h2>
-				<p>Search for a student above to find their information before changing their status or removing them.</p>
-				<div id="student-actions"></div>
-			</section>
+            <section>
+                <h2>Change Student Status</h2>
+                <label for="change-search-name">Student name:</label>
+                <input id="change-search-name" />
+                <button id="find-for-status">Find Student</button>
+                <div id="change-student-result"></div>
+                <div id="status-controls"></div>
+                <p id="status-message" role="status" aria-live="polite"></p>
+            </section>
 
-			<p id="message" role="status" aria-live="polite"></p>
-		</main>
-	</body>
+            <section>
+                <h2>Remove Student</h2>
+                <label for="remove-search-name">Student name:</label>
+                <input id="remove-search-name" />
+                <button id="find-for-removal">Find Student</button>
+                <div id="remove-student-result"></div>
+                <div id="remove-controls"></div>
+                <p id="remove-message" role="status" aria-live="polite"></p>
+            </section>
+        </main>
+    </body>
 </html>

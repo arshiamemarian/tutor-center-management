@@ -1,5 +1,5 @@
 import type { Status, Subject } from "./centerPlan";
-import { StudentData } from "./client/api";
+import type { StudentData } from "./client/api";
 import type { StudentApi } from "./client/StudentApi";
 import { requireElement } from "./dom";
 import { studentOptions } from "./view/students";
@@ -7,73 +7,85 @@ import { studentOptions } from "./view/students";
 /**
  * The dashboard manages the tutoring centre page.
  *
- * invariant: after construction, every required page element must exost and mustbe stored in the dashboard.
+ * invariant: after construction, every required page element must exist
+ * and must be stored in the dashboard.
  */
 export class Dashboard {
-	countDisplay: HTMLElement;
-	countButton: HTMLButtonElement;
+	private readonly countDisplay: HTMLElement;
+	private readonly countButton: HTMLButtonElement;
+	private readonly countMessage: HTMLElement;
 
-	subjectSelect: HTMLSelectElement;
-	viewButton: HTMLButtonElement;
-	studentList: HTMLElement;
+	private readonly subjectSelect: HTMLSelectElement;
+	private readonly viewButton: HTMLButtonElement;
+	private readonly studentList: HTMLElement;
+	private readonly subjectMessage: HTMLElement;
 
-	enrollForm: HTMLFormElement;
-	studentName: HTMLInputElement;
-	studentGrade: HTMLInputElement;
-	studentSubject: HTMLSelectElement;
-	studentStatus: HTMLSelectElement;
+	private readonly enrollForm: HTMLFormElement;
+	private readonly studentName: HTMLInputElement;
+	private readonly studentGrade: HTMLInputElement;
+	private readonly studentSubject: HTMLSelectElement;
+	private readonly studentStatus: HTMLSelectElement;
+	private readonly enrollMessage: HTMLElement;
 
-	searchName: HTMLInputElement;
-	searchButton: HTMLButtonElement;
-	searchResult: HTMLElement;
+	private readonly searchName: HTMLInputElement;
+	private readonly searchButton: HTMLButtonElement;
+	private readonly searchResult: HTMLElement;
+	private readonly searchMessage: HTMLElement;
 
-	studentActions: HTMLElement;
-	message: HTMLElement;
+	private readonly changeSearchName: HTMLInputElement;
+	private readonly findStatusButton: HTMLButtonElement;
+	private readonly changeStudentResult: HTMLElement;
+	private readonly statusControls: HTMLElement;
+	private readonly statusMessage: HTMLElement;
 
-	api: StudentApi;
+	private readonly removeSearchName: HTMLInputElement;
+	private readonly findRemovalButton: HTMLButtonElement;
+	private readonly removeStudentResult: HTMLElement;
+	private readonly removeControls: HTMLElement;
+	private readonly removeMessage: HTMLElement;
 
-	selectedStudent: string | undefined = undefined;
+	private readonly api: StudentApi;
 
 	constructor(document: Document, api: StudentApi) {
 		this.countDisplay = requireElement<HTMLElement>(document, "#student-count");
 		this.countButton = requireElement<HTMLButtonElement>(document, "#count-students");
+		this.countMessage = requireElement<HTMLElement>(document, "#count-message");
 
 		this.subjectSelect = requireElement<HTMLSelectElement>(document, "#view-subject");
 		this.viewButton = requireElement<HTMLButtonElement>(document, "#view-students");
 		this.studentList = requireElement<HTMLElement>(document, "#student-list");
+		this.subjectMessage = requireElement<HTMLElement>(document, "#subject-message");
 
 		this.enrollForm = requireElement<HTMLFormElement>(document, "#enroll-form");
 		this.studentName = requireElement<HTMLInputElement>(document, "#student-name");
 		this.studentGrade = requireElement<HTMLInputElement>(document, "#student-grade");
 		this.studentSubject = requireElement<HTMLSelectElement>(document, "#student-subject");
 		this.studentStatus = requireElement<HTMLSelectElement>(document, "#student-status");
+		this.enrollMessage = requireElement<HTMLElement>(document, "#enroll-message");
 
 		this.searchName = requireElement<HTMLInputElement>(document, "#search-name");
 		this.searchButton = requireElement<HTMLButtonElement>(document, "#search-student");
 		this.searchResult = requireElement<HTMLElement>(document, "#search-result");
+		this.searchMessage = requireElement<HTMLElement>(document, "#search-message");
 
-		this.studentActions = requireElement<HTMLElement>(document, "#student-actions");
-		this.message = requireElement<HTMLElement>(document, "#message");
+		this.changeSearchName = requireElement<HTMLInputElement>(document, "#change-search-name");
+		this.findStatusButton = requireElement<HTMLButtonElement>(document, "#find-for-status");
+		this.changeStudentResult = requireElement<HTMLElement>(document, "#change-student-result");
+		this.statusControls = requireElement<HTMLElement>(document, "#status-controls");
+		this.statusMessage = requireElement<HTMLElement>(document, "#status-message");
+
+		this.removeSearchName = requireElement<HTMLInputElement>(document, "#remove-search-name");
+		this.findRemovalButton = requireElement<HTMLButtonElement>(document, "#find-for-removal");
+		this.removeStudentResult = requireElement<HTMLElement>(document, "#remove-student-result");
+		this.removeControls = requireElement<HTMLElement>(document, "#remove-controls");
+		this.removeMessage = requireElement<HTMLElement>(document, "#remove-message");
 
 		this.api = api;
 	}
 
-	/**
-	 * Fills the Student picker from the service, connects the controls, and
-	 * shows the student(s). A service error goes in the message.
-	 * @returns {Promise<void>} settles once the picker is filled and the first day is shown
-	 */
 	async start(): Promise<void> {
 		this.countButton.addEventListener("click", async (): Promise<void> => {
-			const result = await this.api.count();
-
-			if (result.ok === false) {
-				this.message.textContent = result.error;
-				return;
-			}
-
-			this.countDisplay.textContent = String(result.value);
-			this.message.textContent = "";
+			await this.refreshCount();
 		});
 
 		this.viewButton.addEventListener("click", async (): Promise<void> => {
@@ -88,8 +100,17 @@ export class Dashboard {
 		this.searchButton.addEventListener("click", async (): Promise<void> => {
 			await this.searchStudent();
 		});
-        await this.refreshCount();
-        await this.showStudents();
+
+		this.findStatusButton.addEventListener("click", async (): Promise<void> => {
+			await this.findStudentForStatus();
+		});
+
+		this.findRemovalButton.addEventListener("click", async (): Promise<void> => {
+			await this.findStudentForRemoval();
+		});
+
+		await this.refreshCount();
+		await this.showStudents();
 	}
 
 	async showStudents(): Promise<void> {
@@ -97,7 +118,7 @@ export class Dashboard {
 		const result = await this.api.students(subject);
 
 		if (result.ok === false) {
-			this.message.textContent = result.error;
+			this.subjectMessage.textContent = result.error;
 			return;
 		}
 
@@ -109,7 +130,7 @@ export class Dashboard {
 			this.studentList.appendChild(item);
 		}
 
-		this.message.textContent = "";
+		this.subjectMessage.textContent = "";
 	}
 
 	async enrollStudent(): Promise<void> {
@@ -123,11 +144,11 @@ export class Dashboard {
 		const result = await this.api.enroll(student);
 
 		if (result.ok === false) {
-			this.message.textContent = result.error;
+			this.enrollMessage.textContent = result.error;
 			return;
 		}
 
-		this.message.textContent = "Student enrolled successfully.";
+		this.enrollMessage.textContent = "Student enrolled successfully.";
 
 		this.enrollForm.reset();
 		await this.showStudents();
@@ -136,14 +157,11 @@ export class Dashboard {
 
 	async searchStudent(): Promise<void> {
 		const name = this.searchName.value;
-
 		const result = await this.api.student(name);
 
 		if (result.ok === false) {
-			this.message.textContent = result.error;
+			this.searchMessage.textContent = result.error;
 			this.searchResult.replaceChildren();
-			this.studentActions.replaceChildren();
-			this.selectedStudent = undefined;
 			return;
 		}
 
@@ -152,27 +170,65 @@ export class Dashboard {
 		this.searchResult.textContent =
 			student.name + " — Grade " + student.grade + " — " + student.subject + " — " + student.status;
 
-		this.message.textContent = "";
-		this.selectedStudent = student.name;
-		this.showStudentActions(student);
+		this.searchMessage.textContent = "";
+	}
+
+	async findStudentForStatus(): Promise<void> {
+		const name = this.changeSearchName.value;
+		const result = await this.api.student(name);
+
+		if (result.ok === false) {
+			this.statusMessage.textContent = result.error;
+			this.changeStudentResult.replaceChildren();
+			this.statusControls.replaceChildren();
+			return;
+		}
+
+		const student = result.value;
+
+		this.changeStudentResult.textContent =
+			student.name + " — Grade " + student.grade + " — " + student.subject + " — " + student.status;
+
+		this.statusMessage.textContent = "";
+		this.showStatusControls(student);
+	}
+
+	async findStudentForRemoval(): Promise<void> {
+		const name = this.removeSearchName.value;
+		const result = await this.api.student(name);
+
+		if (result.ok === false) {
+			this.removeMessage.textContent = result.error;
+			this.removeStudentResult.replaceChildren();
+			this.removeControls.replaceChildren();
+			return;
+		}
+
+		const student = result.value;
+
+		this.removeStudentResult.textContent =
+			student.name + " — Grade " + student.grade + " — " + student.subject + " — " + student.status;
+
+		this.removeMessage.textContent = "";
+		this.showRemovalControls(student);
 	}
 
 	async refreshCount(): Promise<void> {
 		const result = await this.api.count();
 
 		if (result.ok === false) {
-			this.message.textContent = result.error;
+			this.countMessage.textContent = result.error;
 			return;
 		}
 
 		this.countDisplay.textContent = String(result.value);
+		this.countMessage.textContent = "";
 	}
 
-	showStudentActions(student: StudentData): void {
-		this.studentActions.replaceChildren();
+	showStatusControls(student: StudentData): void {
+		this.statusControls.replaceChildren();
 
-		const document = this.studentActions.ownerDocument;
-
+		const document = this.statusControls.ownerDocument;
 		const statusSelect = document.createElement("select");
 
 		for (const status of ["active", "paused", "stopped"] as Status[]) {
@@ -191,14 +247,24 @@ export class Dashboard {
 			const result = await this.api.changeStatus(student.name, statusSelect.value as Status);
 
 			if (result.ok === false) {
-				this.message.textContent = result.error;
+				this.statusMessage.textContent = result.error;
 				return;
 			}
 
-			this.message.textContent = "Student status updated successfully.";
-			await this.searchStudent();
+			await this.findStudentForStatus();
+			await this.showStudents();
+
+			this.statusMessage.textContent = "Student status updated successfully.";
 		});
 
+		this.statusControls.appendChild(statusSelect);
+		this.statusControls.appendChild(updateButton);
+	}
+
+	showRemovalControls(student: StudentData): void {
+		this.removeControls.replaceChildren();
+
+		const document = this.removeControls.ownerDocument;
 		const removeButton = document.createElement("button");
 		removeButton.textContent = "Remove student";
 
@@ -206,21 +272,18 @@ export class Dashboard {
 			const result = await this.api.remove(student.name);
 
 			if (result.ok === false) {
-				this.message.textContent = result.error;
+				this.removeMessage.textContent = result.error;
 				return;
 			}
 
-			this.searchResult.replaceChildren();
-			this.studentActions.replaceChildren();
-			this.selectedStudent = undefined;
-			this.message.textContent = result.value;
+			this.removeStudentResult.replaceChildren();
+			this.removeControls.replaceChildren();
+			this.removeMessage.textContent = result.value;
 
 			await this.refreshCount();
 			await this.showStudents();
 		});
 
-		this.studentActions.appendChild(statusSelect);
-		this.studentActions.appendChild(updateButton);
-		this.studentActions.appendChild(removeButton);
+		this.removeControls.appendChild(removeButton);
 	}
 }
