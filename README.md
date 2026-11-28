@@ -21,7 +21,9 @@ The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
 ### GenAi useage disclosure
 
-Inthe project genai was used mainly for purposes of learning unfammilar concepts, finding a way to implement change status function(mainly to udnersatnd PUT since it was not tought and google was not complelty understandable), and some to understand and learnnew functions taht were used for etsting 
+Inthe project genai was used mainly for purposes of learning unfammilar concepts, finding a way to implement change status function(mainly to udnersatnd PUT since it was not tought and google was not complelty understandable), and some to understand and learnnew functions taht were used for etsting .
+P.S: genai was used with simmilar purposes in phase3, mainly for understanding material from lab 5 and 6 and how it apllies in the context of this project. Also for fammiliarity with CSS and HTML. Additional minor uses for debugging specfic things and defining centre-plan.json.
+
 
 ### Story 1: View students in a specific subjet
 
@@ -156,3 +158,6 @@ Dashbord class has become somewhat of a god class. As a result of relinign on th
 
 #### 2 hard to add new function
 In future if we try to add a new function in relation to students or centreplan. We would have a very hard time. Adding a new dunction or a new paramter to the student type or centreplan type requires changes over many diffrent functions, classes and files. There is also possibilty of failing tests and function how have high depnedencies on other function or classes. This makes future extensions of this apllicagion less convient and more time and resource consuming. Possible improvments would include refactoring related operation togather with clearer possibilites, We can also work to control and reduce depnediceies that are bad and replace them with ones can be managed easier.
+
+## Demo Video
+https://youtu.be/8FPftUGmeK8

@@ -1,23 +1,4 @@
 {
   "tutorNo": 5,
-  "studentList": [
-    {
-      "name": "Sadra",
-      "grade": 11,
-      "subject": "reading",
-      "status": "paused"
-    },
-    {
-      "name": "Kai",
-      "grade": 5,
-      "subject": "math",
-      "status": "active"
-    },
-    {
-      "name": "Arshia",
-      "grade": 5,
-      "subject": "math",
-      "status": "stopped"
-    }
-  ]
+  "studentList": []
 }
