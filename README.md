@@ -126,3 +126,33 @@ As a tutoring centre manager, I want to be able to see  the number of students e
 
 #### Error Criteria
 * if the centreplan student list is empty the function gices an error stating that it cannot have such case
+
+## Final Design
+
+
+### Main classes and thei relations
+The application is made up of four main parts: the model, backend service, API, and frontend.
+The two main classes are Student which represents a single student, their name,grade subject and status, and the CentrePlan which holds the studentlist and number of tutors. It includes the following methods: viewBySubject, enrollStudent, findStudent, removeStudent, countStudents, and changeStatus. CentrePlan depends on Student beacuse one of its fields holds a list of it and its operation perform on Student objects.
+
+The backend service manges the application saved data. Its main function include loadCentrePlan, saveCentrePlan, and startService and depnds on CentrePlan and the persistence functios used to load and save information in JSON files. The API seerates the frontend and backend. The StudentApi interface defines a foundation for operation, while the HHttpStudentApi implemnts it using function provided api.ts. Frontend is managed through Dashbord class and depends on the StudentApi interface to retriebe and change student information, It also handles user interaction and displaying results. Additionaly it also uses studentOptions to prepare student information for display and requireElement to retrieve HTML elements.
+
+Overall, Dashboard communicates through StudentApi, HttpStudentApi sends requests to the backend, the backend service manages the CentrePlan, and CentrePlan manages the Student objects.
+
+
+
+
+### Strenghts
+#### Checking student-related invariants
+student related invariants and requirments are enforced through the backened in Student and CentrePlan, rather than being reapeted across the application. For instance, the tutor ahndle treshhold is enforced by CentrePlan constructor, and enrollStudent function. This makes invariants easier and more comfortable to handle and preserve. If the treshold is modfied in future, the model logic can be easily updated with minimal changes and no modifcation to endpoints or the frontend.
+
+#### Immutibality and data preserve
+The model avoids any mutation or direct change and accses to existing student list while doing diffrent methods such as enrolling removing or changing student status. Instead of this, CentrePlan creats and returns a new Instance of That class, Student or CentrePlan, containing the new information or the error stating why it was not possible.This protects studnet information and makes the moedel behaivour more predictible. It also makes the application easier to maintin when new operation are introduced.
+
+
+
+### weakness
+#### 1 God class,
+Dashbord class has become somewhat of a god class. As a result of relinign on the lab 5 and lab 6 and then adding specfifc needs and resposibilties(specified for this service), the dashbord class has now too many resposibilties. It manages user interaction, communicates with API, creats some HTML foundation and is resposible for updating the displayed information. Having such a class, makes it increasingly difficult to maintain and chnage in case it is needed. The most obvious fix it is to break down the class to smaller classes based on fields and resposibilties that are shared by them. For instance, pulling out the code for displaying student info and status changes and removing students can be moved to their own class. 
+
+#### 2 hard to add new function
+In future if we try to add a new function in relation to students or centreplan. We would have a very hard time. Adding a new dunction or a new paramter to the student type or centreplan type requires changes over many diffrent functions, classes and files. There is also possibilty of failing tests and function how have high depnedencies on other function or classes. This makes future extensions of this apllicagion less convient and more time and resource consuming. Possible improvments would include refactoring related operation togather with clearer possibilites, We can also work to control and reduce depnediceies that are bad and replace them with ones can be managed easier.
